@@ -1,0 +1,468 @@
+﻿@using System.Linq
+@model MyEStory.Models.ViewModels.ThongKeDoanhThuViewModel
+
+@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+
+<html lang="vi">
+
+<head>
+
+    <meta charset="utf-8" />
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0" />
+
+    <title>Báo cáo doanh thu - MYEStore</title>
+
+    <link rel="stylesheet"
+          href="~/css/site.css"
+          asp-append-version="true" />
+
+    <style>
+
+        @@page {
+            size: A4;
+            margin: 15mm;
+        }
+
+    </style>
+
+</head>
+
+<body class="dt-print-body">
+
+    <!-- NUT DIEU KHIEN -->
+
+    <div class="dt-print-toolbar">
+
+        <a asp-action="Index"
+           asp-route-tuNgay="@Model.TuNgay.ToString("yyyy-MM-dd")"
+           asp-route-denNgay="@Model.DenNgay.ToString("yyyy-MM-dd")"
+           class="dt-print-back">
+
+            Quay lại thống kê
+
+        </a>
+
+        <button type="button"
+                id="dtPrintButton"
+                class="dt-print-button">
+
+            In báo cáo / Lưu PDF
+
+        </button>
+
+    </div>
+
+
+    <!-- NOI DUNG BAO CAO -->
+
+    <main class="dt-print-paper">
+
+        <header class="dt-print-header">
+
+            <h1>MYEStore</h1>
+
+            <p>HỆ THỐNG QUẢN LÝ BÁN HÀNG</p>
+
+        </header>
+
+        <div class="dt-print-title">
+
+            <h2>
+                BÁO CÁO THỐNG KÊ DOANH THU
+            </h2>
+
+            <p>
+
+                Từ ngày
+                <strong>
+                    @Model.TuNgay.ToString("dd/MM/yyyy")
+                </strong>
+
+                đến ngày
+                <strong>
+                    @Model.DenNgay.ToString("dd/MM/yyyy")
+                </strong>
+
+            </p>
+
+            <p>
+                Ngày lập:
+                @DateTime.Now.ToString("dd/MM/yyyy HH:mm")
+            </p>
+
+        </div>
+
+        @if (ViewBag.CanhBao != null)
+        {
+            <p class="dt-print-note">
+                @ViewBag.CanhBao
+            </p>
+        }
+
+
+        <!-- I. TONG QUAN -->
+
+        <section class="dt-print-section">
+
+            <h3>I. TỔNG QUAN KINH DOANH</h3>
+
+            <table class="dt-print-table">
+
+                <thead>
+                    <tr>
+                        <th>Chỉ tiêu</th>
+                        <th>Giá trị</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    <tr>
+                        <td>Doanh thu thực thu trong kỳ</td>
+                        <td>
+                            @Model.TongDoanhThu.ToString("N0") đ
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td>
+                            Tổng giá trị đơn hàng chưa hủy
+                        </td>
+                        <td>
+                            @Model.TongGiaTriDonHang.ToString("N0") đ
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td>Tổng số đơn hàng</td>
+                        <td>@Model.TongDonHang</td>
+                    </tr>
+
+                    <tr>
+                        <td>Đơn đang xử lý</td>
+                        <td>@Model.DonDangXuLy</td>
+                    </tr>
+
+                    <tr>
+                        <td>Đơn hoàn thành</td>
+                        <td>@Model.DonHoanThanh</td>
+                    </tr>
+
+                    <tr>
+                        <td>Đơn đã hủy</td>
+                        <td>@Model.DonDaHuy</td>
+                    </tr>
+
+                    <tr>
+                        <td>Sản phẩm đã bán</td>
+                        <td>@Model.TongSanPhamDaBan</td>
+                    </tr>
+
+                    <tr>
+                        <td>Khách hàng đặt hàng</td>
+                        <td>@Model.TongKhachHangDatHang</td>
+                    </tr>
+
+                    <tr>
+                        <td>Tỷ lệ hoàn thành</td>
+                        <td>
+                            @Model.TyLeHoanThanh.ToString("N2")%
+                        </td>
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </section>
+
+
+        <!-- II. TRANG THAI DON HANG -->
+
+        <section class="dt-print-section">
+
+            <h3>II. THỐNG KÊ TRẠNG THÁI ĐƠN HÀNG</h3>
+
+            <table class="dt-print-table">
+
+                <thead>
+
+                    <tr>
+                        <th>STT</th>
+                        <th>Trạng thái</th>
+                        <th>Số lượng</th>
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    @{
+                        int sttTrangThai = 1;
+                    }
+
+                    @foreach (var item in Model.ThongKeTrangThai)
+                    {
+                        <tr>
+
+                            <td>@(sttTrangThai++)</td>
+
+                            <td>@item.TenTrangThai</td>
+
+                            <td>@item.SoLuong</td>
+
+                        </tr>
+                    }
+
+                </tbody>
+
+            </table>
+
+        </section>
+
+
+        <!-- III. THANH TOAN -->
+
+        <section class="dt-print-section">
+
+            <h3>III. THỐNG KÊ PHƯƠNG THỨC THANH TOÁN</h3>
+
+            <table class="dt-print-table">
+
+                <thead>
+
+                    <tr>
+                        <th>Phương thức</th>
+                        <th>Giao dịch thành công</th>
+                        <th>Doanh thu</th>
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    @foreach (var item in Model.ThongKeThanhToan)
+                    {
+                        <tr>
+
+                            <td>@item.PhuongThuc</td>
+
+                            <td>@item.SoGiaoDich</td>
+
+                            <td>
+                                @item.DoanhThu.ToString("N0") đ
+                            </td>
+
+                        </tr>
+                    }
+
+                </tbody>
+
+                <tfoot>
+
+                    <tr>
+
+                        <th>Tổng cộng</th>
+
+                        <th>
+                            @Model.ThongKeThanhToan.Sum(x => x.SoGiaoDich)
+                        </th>
+
+                        <th>
+                            @Model.TongDoanhThu.ToString("N0") đ
+                        </th>
+
+                    </tr>
+
+                </tfoot>
+
+            </table>
+
+        </section>
+
+
+        <!-- IV. TOP SAN PHAM -->
+
+        <section class="dt-print-section">
+
+            <h3>IV. TOP 5 SẢN PHẨM BÁN CHẠY</h3>
+
+            <table class="dt-print-table">
+
+                <thead>
+
+                    <tr>
+                        <th>STT</th>
+                        <th>Tên sản phẩm</th>
+                        <th>Số lượng</th>
+                        <th>Giá trị bán hàng</th>
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    @if (Model.TopSanPham.Any())
+                    {
+                        int stt = 1;
+
+                        @foreach (var item in Model.TopSanPham)
+                        {
+                            <tr>
+
+                                <td>@(stt++)</td>
+
+                                <td>@item.TenSanPham</td>
+
+                                <td>@item.SoLuongDaBan</td>
+
+                                <td>
+                                    @item.GiaTriBanHang.ToString("N0") đ
+                                </td>
+
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+
+                            <td colspan="4"
+                                class="dt-print-center">
+
+                                Chưa có sản phẩm thuộc
+                                đơn hàng hoàn thành.
+
+                            </td>
+
+                        </tr>
+                    }
+
+                </tbody>
+
+            </table>
+
+        </section>
+
+
+        <!-- V. DOANH THU THEO NGAY -->
+
+        <section class="dt-print-section">
+
+            <h3>V. CHI TIẾT DOANH THU THEO NGÀY</h3>
+
+            <table class="dt-print-table">
+
+                <thead>
+
+                    <tr>
+                        <th>Ngày</th>
+                        <th>Số đơn có thanh toán thành công</th>
+                        <th>Doanh thu</th>
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    @foreach (var item in Model.DoanhThuTheoNgay)
+                    {
+                        <tr>
+
+                            <td>
+                                @item.Ngay.ToString("dd/MM/yyyy")
+                            </td>
+
+                            <td>@item.SoDonHang</td>
+
+                            <td>
+                                @item.DoanhThu.ToString("N0") đ
+                            </td>
+
+                        </tr>
+                    }
+
+                </tbody>
+
+                <tfoot>
+
+                    <tr>
+
+                        <th colspan="2">Tổng doanh thu</th>
+
+                        <th>
+                            @Model.TongDoanhThu.ToString("N0") đ
+                        </th>
+
+                    </tr>
+
+                </tfoot>
+
+            </table>
+
+        </section>
+
+
+        <!-- GHI CHU -->
+
+        <div class="dt-print-note">
+
+            <strong>Ghi chú:</strong>
+
+            Doanh thu được tính theo ngày thanh toán thành công.
+            Đơn hàng và sản phẩm bán chạy được thống kê theo ngày đặt.
+            Báo cáo chưa bao gồm giá vốn, lợi nhuận
+            và lịch sử hoàn tiền một phần.
+
+        </div>
+
+
+        <!-- CHU KY -->
+
+        <div class="dt-print-signatures">
+
+            <div>
+
+                <strong>Người lập báo cáo</strong>
+
+                <p>(Ký và ghi rõ họ tên)</p>
+
+                <div class="dt-signature-space"></div>
+
+                <strong>@User.Identity?.Name</strong>
+
+            </div>
+
+            <div>
+
+                <strong>Người xác nhận</strong>
+
+                <p>(Ký và ghi rõ họ tên)</p>
+
+                <div class="dt-signature-space"></div>
+
+            </div>
+
+        </div>
+
+        <footer class="dt-print-footer">
+
+            Báo cáo được tạo tự động từ hệ thống MYEStore.
+
+        </footer>
+
+    </main>
+
+    <script src="~/js/site.js"
+            asp-append-version="true">
+    </script>
+
+</body>
+
+</html>

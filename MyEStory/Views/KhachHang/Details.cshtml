@@ -1,0 +1,487 @@
+﻿@using System.Linq
+@model MyEStory.Models.ViewModels.ChiTietKhachHangViewModel
+
+@{
+    ViewData["Title"] = "Chi tiết khách hàng";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+
+    var kh = Model.ThongTin;
+    int stt = 1;
+}
+
+<div class="admin-page-heading">
+
+    <div>
+
+        <h1 class="admin-page-title">
+            Chi tiết khách hàng
+        </h1>
+
+        <p class="admin-page-subtitle">
+            Thông tin tài khoản và lịch sử mua hàng
+        </p>
+
+    </div>
+
+    <a asp-action="Index"
+       class="btn btn-outline-secondary">
+
+        <i class="bi bi-arrow-left"></i>
+        Quay lại
+
+    </a>
+
+</div>
+
+<div class="row g-4 mb-4">
+
+    <!-- THONG TIN CA NHAN -->
+
+    <div class="col-lg-4">
+
+        <div class="kh-card h-100">
+
+            <div class="kh-profile">
+
+                @if (!string.IsNullOrWhiteSpace(kh.AnhDaiDien))
+                {
+                    <img src="@Url.Content(kh.AnhDaiDien)"
+                         alt="@kh.HoTen"
+                         class="kh-profile-avatar" />
+                }
+                else
+                {
+                    <div class="kh-profile-avatar-default">
+
+                        <i class="bi bi-person-fill"></i>
+
+                    </div>
+                }
+
+                <h4 class="mt-3">
+                    @kh.HoTen
+                </h4>
+
+                <p class="text-muted mb-2">
+                    @kh.Email
+                </p>
+
+                <p class="text-muted">
+                    Mã khách hàng: KH#@kh.MaNguoiDung
+                </p>
+
+                <span class="kh-status @(kh.TrangThai ? "kh-status-active" : "kh-status-locked")">
+
+                    @kh.TenTrangThai
+
+                </span>
+
+            </div>
+
+            <hr />
+
+            <div class="d-grid gap-2">
+
+                <a asp-action="Edit"
+                   asp-route-id="@kh.MaNguoiDung"
+                   class="admin-btn-primary text-center">
+
+                    <i class="bi bi-pencil-square"></i>
+                    Chỉnh sửa thông tin
+
+                </a>
+
+                <form asp-action="ToggleStatus"
+                      asp-route-id="@kh.MaNguoiDung"
+                      method="post"
+                      class="kh-toggle-form"
+                      data-customer-name="@kh.HoTen"
+                      data-active="@(kh.TrangThai ? "true" : "false")">
+
+                    @Html.AntiForgeryToken()
+
+                    <button type="submit"
+                            class="btn w-100 @(kh.TrangThai ? "btn-outline-danger" : "btn-outline-success")">
+
+                        <i class="bi @(kh.TrangThai ? "bi-lock" : "bi-unlock")"></i>
+
+                        @(kh.TrangThai ? "Khóa tài khoản" : "Mở khóa tài khoản")
+
+                    </button>
+
+                </form>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- THONG TIN TAI KHOAN -->
+
+    <div class="col-lg-8">
+
+        <div class="kh-card h-100">
+
+            <h5 class="kh-card-title">
+
+                <i class="bi bi-person-vcard"></i>
+                Thông tin tài khoản
+
+            </h5>
+
+            <table class="table kh-detail-table">
+
+                <tbody>
+
+                    <tr>
+                        <th>Mã khách hàng</th>
+                        <td>KH#@kh.MaNguoiDung</td>
+                    </tr>
+
+                    <tr>
+                        <th>Họ và tên</th>
+                        <td>@kh.HoTen</td>
+                    </tr>
+
+                    <tr>
+                        <th>Email</th>
+                        <td>@kh.Email</td>
+                    </tr>
+
+                    <tr>
+                        <th>Số điện thoại</th>
+                        <td>
+                            @(kh.SoDienThoai ?? "Chưa cập nhật")
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <th>Giới tính</th>
+                        <td>
+                            @(kh.GioiTinh ?? "Chưa cập nhật")
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <th>Ngày sinh</th>
+                        <td>
+                            @(kh.NgaySinh?.ToString("dd/MM/yyyy")
+                                ?? "Chưa cập nhật")
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <th>Vai trò</th>
+                        <td>Khách hàng</td>
+                    </tr>
+
+                    <tr>
+                        <th>Ngày đăng ký</th>
+                        <td>
+                            @kh.NgayTao.ToString("dd/MM/yyyy HH:mm:ss")
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <th>Trạng thái</th>
+
+                        <td>
+
+                            <span class="kh-status @(kh.TrangThai ? "kh-status-active" : "kh-status-locked")">
+
+                                @kh.TenTrangThai
+
+                            </span>
+
+                        </td>
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- THONG KE HOAT DONG -->
+
+<div class="row g-3 mb-4">
+
+    <div class="col-xl-3 col-md-6">
+
+        <div class="kh-stat-card">
+
+            <div class="kh-stat-icon kh-green">
+                <i class="bi bi-cart-check"></i>
+            </div>
+
+            <div>
+                <span>Tổng đơn hàng</span>
+                <h3>@kh.SoLuongDonHang</h3>
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="col-xl-3 col-md-6">
+
+        <div class="kh-stat-card">
+
+            <div class="kh-stat-icon kh-blue">
+                <i class="bi bi-wallet2"></i>
+            </div>
+
+            <div>
+                <span>Giá trị đơn hàng</span>
+
+                <h3 class="kh-stat-money">
+                    @kh.TongGiaTriDonHang.ToString("N0") đ
+                </h3>
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="col-xl-3 col-md-6">
+
+        <div class="kh-stat-card">
+
+            <div class="kh-stat-icon kh-red">
+                <i class="bi bi-heart"></i>
+            </div>
+
+            <div>
+                <span>Sản phẩm yêu thích</span>
+                <h3>@Model.SoLuongYeuThich</h3>
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="col-xl-3 col-md-6">
+
+        <div class="kh-stat-card">
+
+            <div class="kh-stat-icon kh-yellow">
+                <i class="bi bi-star"></i>
+            </div>
+
+            <div>
+                <span>Đánh giá sản phẩm</span>
+                <h3>@Model.SoLuongDanhGia</h3>
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- DIA CHI GIAO HANG -->
+
+<div class="kh-card mb-4">
+
+    <h5 class="kh-card-title">
+
+        <i class="bi bi-geo-alt"></i>
+        Địa chỉ giao hàng
+
+    </h5>
+
+    @if (Model.DiaChi == null)
+    {
+        <div class="kh-empty">
+
+            <i class="bi bi-geo-alt"></i>
+
+            <p>
+                Khách hàng chưa cập nhật địa chỉ giao hàng.
+            </p>
+
+        </div>
+    }
+    else
+    {
+        <div class="kh-address-box">
+
+            <div class="d-flex align-items-center gap-2 mb-3">
+
+                <strong>
+                    @Model.DiaChi.TenNguoiNhan
+                </strong>
+
+                @if (Model.DiaChi.MacDinh)
+                {
+                    <span class="kh-status kh-status-active">
+                        Mặc định
+                    </span>
+                }
+
+            </div>
+
+            <p>
+
+                <i class="bi bi-telephone"></i>
+                @Model.DiaChi.SoDienThoai
+
+            </p>
+
+            <p class="mb-0">
+
+                <i class="bi bi-geo-alt"></i>
+                @Model.DiaChi.DiaChiDayDu
+
+            </p>
+
+        </div>
+    }
+
+</div>
+
+<!-- THONG TIN MA GIAM GIA -->
+
+<div class="kh-card mb-4">
+
+    <h5 class="kh-card-title">
+
+        <i class="bi bi-ticket-perforated"></i>
+        Mã giảm giá
+
+    </h5>
+
+    <div class="kh-address-box">
+
+        Số lượt sử dụng mã giảm giá:
+
+        <strong class="text-success">
+            @Model.SoLuongMaGiamGia
+        </strong>
+
+    </div>
+
+</div>
+
+<!-- LICH SU DON HANG -->
+
+<div class="kh-card">
+
+    <h5 class="kh-card-title">
+
+        <i class="bi bi-clock-history"></i>
+        Lịch sử đơn hàng
+
+    </h5>
+
+    @if (!Model.DonHangs.Any())
+    {
+        <div class="kh-empty">
+
+            <i class="bi bi-cart-x"></i>
+
+            <p>
+                Khách hàng chưa có đơn hàng nào.
+            </p>
+
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+
+            <table class="table kh-table align-middle">
+
+                <thead>
+
+                    <tr>
+                        <th>STT</th>
+                        <th>Mã đơn hàng</th>
+                        <th>Ngày đặt</th>
+                        <th>Người nhận</th>
+                        <th>Tiền hàng</th>
+                        <th>Phí vận chuyển</th>
+                        <th>Giảm giá</th>
+                        <th>Tổng thanh toán</th>
+                        <th>Trạng thái</th>
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    @foreach (var item in Model.DonHangs)
+                    {
+                        <tr>
+
+                            <td>@(stt++)</td>
+
+                            <td class="text-success fw-bold">
+                                DH#@item.MaDonHang
+                            </td>
+
+                            <td class="text-nowrap">
+                                @item.NgayDat.ToString("dd/MM/yyyy HH:mm")
+                            </td>
+
+                            <td>@item.TenNguoiNhan</td>
+
+                            <td class="text-nowrap">
+                                @item.TongTienHang.ToString("N0") đ
+                            </td>
+
+                            <td class="text-nowrap">
+                                @item.PhiVanChuyen.ToString("N0") đ
+                            </td>
+
+                            <td class="text-nowrap text-danger">
+                                @item.TienGiamGia.ToString("N0") đ
+                            </td>
+
+                            <td class="text-nowrap kh-money">
+
+                                @(item.TongThanhToan.HasValue
+                                    ? item.TongThanhToan.Value.ToString("N0") + " đ"
+                                    : "Chưa xác định")
+
+                            </td>
+
+                            <td>
+                                <span class="kh-order-count">
+                                    Mã: @item.MaTrangThai
+                                </span>
+                            </td>
+
+                        </tr>
+                    }
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <div class="kh-order-total">
+
+            <span>Tổng giá trị các đơn hàng</span>
+
+            <strong>
+                @kh.TongGiaTriDonHang.ToString("N0") đ
+            </strong>
+
+        </div>
+
+        <small class="text-muted d-block mt-3">
+
+            Giá trị trên bao gồm tất cả đơn hàng,
+            không đồng nghĩa với số tiền đã thanh toán.
+
+        </small>
+    }
+
+</div>

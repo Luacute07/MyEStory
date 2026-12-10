@@ -1,0 +1,780 @@
+﻿@using System.Linq
+@using System.Text.Json
+@model MyEStory.Models.ViewModels.ThongKeDoanhThuViewModel
+
+@{
+    ViewData["Title"] = "Thống kê doanh thu";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+
+    var chartData = new
+    {
+        ngay = Model.DoanhThuTheoNgay
+            .Select(x => x.Ngay.ToString("dd/MM/yyyy")),
+
+        doanhThu = Model.DoanhThuTheoNgay
+            .Select(x => x.DoanhThu),
+
+        trangThai = Model.ThongKeTrangThai
+            .Select(x => x.TenTrangThai),
+
+        soLuongTrangThai = Model.ThongKeTrangThai
+            .Select(x => x.SoLuong),
+
+        maTrangThai = Model.ThongKeTrangThai
+            .Select(x => x.MaTrangThai),
+
+        phuongThuc = Model.ThongKeThanhToan
+            .Select(x => x.PhuongThuc),
+
+        doanhThuThanhToan = Model.ThongKeThanhToan
+            .Select(x => x.DoanhThu)
+    };
+}
+
+<div class="dt-page">
+
+    <!-- TIEU DE -->
+
+    <div class="dt-heading">
+
+        <div>
+            <h2>Thống kê doanh thu</h2>
+
+            <p>
+                Theo dõi tình hình kinh doanh
+                và hiệu quả bán hàng MYEStore.
+            </p>
+        </div>
+
+        <a asp-action="Print"
+           asp-route-tuNgay="@Model.TuNgay.ToString("yyyy-MM-dd")"
+           asp-route-denNgay="@Model.DenNgay.ToString("yyyy-MM-dd")"
+           target="_blank"
+           rel="noopener"
+           class="btn dt-btn-primary">
+
+            <i class="bi bi-printer"></i>
+            In báo cáo
+
+        </a>
+
+    </div>
+
+
+    <!-- CANH BAO -->
+    @if (ViewBag.CanhBao != null)
+    {
+        <div class="alert alert-warning">
+            <i class="bi bi-exclamation-triangle"></i>
+            @ViewBag.CanhBao
+        </div>
+    }
+
+
+    <!-- BO LOC THOI GIAN -->
+
+    <div class="dt-card mb-4">
+
+        <h5 class="dt-card-title">
+            <i class="bi bi-calendar-range"></i>
+            Khoảng thời gian thống kê
+        </h5>
+
+        <div class="dt-quick-filter mb-3">
+
+            <button type="button"
+                    class="dt-filter-btn"
+                    data-dt-range="today">
+                Hôm nay
+            </button>
+
+            <button type="button"
+                    class="dt-filter-btn"
+                    data-dt-range="7days">
+                7 ngày qua
+            </button>
+
+            <button type="button"
+                    class="dt-filter-btn"
+                    data-dt-range="30days">
+                30 ngày qua
+            </button>
+
+            <button type="button"
+                    class="dt-filter-btn"
+                    data-dt-range="month">
+                Tháng này
+            </button>
+
+            <button type="button"
+                    class="dt-filter-btn"
+                    data-dt-range="year">
+                Năm nay
+            </button>
+
+        </div>
+
+        <form asp-action="Index"
+              method="get"
+              id="dtFilterForm">
+
+            <div class="row g-3 align-items-end">
+
+                <div class="col-md-4">
+
+                    <label for="dtTuNgay"
+                           class="form-label">
+                        Từ ngày
+                    </label>
+
+                    <input type="date"
+                           id="dtTuNgay"
+                           name="tuNgay"
+                           class="form-control"
+                           value="@Model.TuNgay.ToString("yyyy-MM-dd")"
+                           max="@DateTime.Today.ToString("yyyy-MM-dd")"
+                           required />
+
+                </div>
+
+                <div class="col-md-4">
+
+                    <label for="dtDenNgay"
+                           class="form-label">
+                        Đến ngày
+                    </label>
+
+                    <input type="date"
+                           id="dtDenNgay"
+                           name="denNgay"
+                           class="form-control"
+                           value="@Model.DenNgay.ToString("yyyy-MM-dd")"
+                           max="@DateTime.Today.ToString("yyyy-MM-dd")"
+                           required />
+
+                </div>
+
+                <div class="col-md-4">
+
+                    <div class="d-flex gap-2">
+
+                        <button type="submit"
+                                class="btn dt-btn-primary">
+
+                            <i class="bi bi-search"></i>
+                            Thống kê
+
+                        </button>
+
+                        <a asp-action="Index"
+                           class="btn btn-outline-secondary">
+
+                            <i class="bi bi-arrow-clockwise"></i>
+
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </form>
+
+        <div class="dt-period mt-3">
+
+            <i class="bi bi-info-circle"></i>
+
+            Dữ liệu từ
+            <strong>
+                @Model.TuNgay.ToString("dd/MM/yyyy")
+            </strong>
+
+            đến
+
+            <strong>
+                @Model.DenNgay.ToString("dd/MM/yyyy")
+            </strong>
+
+        </div>
+
+    </div>
+
+
+    <!-- THONG KE DOANH THU -->
+
+    <div class="row g-3 mb-4">
+
+        <div class="col-xl-3 col-md-6">
+
+            <div class="dt-stat-card dt-main-stat">
+
+                <div class="dt-stat-icon">
+                    <i class="bi bi-cash-stack"></i>
+                </div>
+
+                <div class="dt-stat-label">
+                    Doanh thu thực thu trong kỳ
+                </div>
+
+                <div class="dt-stat-value">
+                    @Model.TongDoanhThu.ToString("N0") đ
+                </div>
+
+                <small>
+                    Giao dịch đã thanh toán
+                </small>
+
+            </div>
+
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+
+            <div class="dt-stat-card">
+
+                <div class="dt-stat-icon dt-green">
+                    <i class="bi bi-wallet2"></i>
+                </div>
+
+                <div class="dt-stat-label">
+                    Doanh thu hôm nay
+                </div>
+
+                <div class="dt-stat-value dt-text-green">
+                    @Model.DoanhThuHomNay.ToString("N0") đ
+                </div>
+
+                <small>
+                    @DateTime.Today.ToString("dd/MM/yyyy")
+                </small>
+
+            </div>
+
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+
+            <div class="dt-stat-card">
+
+                <div class="dt-stat-icon dt-blue">
+                    <i class="bi bi-calendar-month"></i>
+                </div>
+
+                <div class="dt-stat-label">
+                    Doanh thu tháng này
+                </div>
+
+                <div class="dt-stat-value dt-text-blue">
+                    @Model.DoanhThuThangNay.ToString("N0") đ
+                </div>
+
+                <small>
+                    Tháng @DateTime.Today.ToString("MM/yyyy")
+                </small>
+
+            </div>
+
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+
+            <div class="dt-stat-card">
+
+                <div class="dt-stat-icon dt-purple">
+                    <i class="bi bi-receipt"></i>
+                </div>
+
+                <div class="dt-stat-label">
+                    Giá trị đơn hàng trong kỳ
+                </div>
+
+                <div class="dt-stat-value dt-text-purple">
+                    @Model.TongGiaTriDonHang.ToString("N0") đ
+                </div>
+
+                <small>
+                    Không bao gồm đơn đã hủy
+                </small>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- THONG KE DON HANG -->
+
+    <div class="row g-3 mb-4">
+
+        <div class="col-xl-3 col-md-6">
+
+            <div class="dt-stat-card">
+
+                <div class="dt-stat-icon dt-blue">
+                    <i class="bi bi-bag"></i>
+                </div>
+
+                <div class="dt-stat-label">
+                    Tổng đơn hàng
+                </div>
+
+                <div class="dt-stat-value">
+                    @Model.TongDonHang.ToString("N0")
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+
+            <div class="dt-stat-card">
+
+                <div class="dt-stat-icon dt-yellow">
+                    <i class="bi bi-hourglass-split"></i>
+                </div>
+
+                <div class="dt-stat-label">
+                    Đơn đang xử lý
+                </div>
+
+                <div class="dt-stat-value dt-text-yellow">
+                    @Model.DonDangXuLy.ToString("N0")
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+
+            <div class="dt-stat-card">
+
+                <div class="dt-stat-icon dt-green">
+                    <i class="bi bi-check-circle"></i>
+                </div>
+
+                <div class="dt-stat-label">
+                    Đơn hoàn thành
+                </div>
+
+                <div class="dt-stat-value dt-text-green">
+                    @Model.DonHoanThanh.ToString("N0")
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+
+            <div class="dt-stat-card">
+
+                <div class="dt-stat-icon dt-red">
+                    <i class="bi bi-x-circle"></i>
+                </div>
+
+                <div class="dt-stat-label">
+                    Đơn đã hủy
+                </div>
+
+                <div class="dt-stat-value dt-text-red">
+                    @Model.DonDaHuy.ToString("N0")
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- THONG KE BO SUNG -->
+
+    <div class="row g-3 mb-4">
+
+        <div class="col-md-4">
+
+            <div class="dt-stat-card">
+
+                <div class="dt-stat-icon dt-purple">
+                    <i class="bi bi-box-seam"></i>
+                </div>
+
+                <div class="dt-stat-label">
+                    Sản phẩm đã bán
+                </div>
+
+                <div class="dt-stat-value">
+                    @Model.TongSanPhamDaBan.ToString("N0")
+                </div>
+
+                <small>
+                    Chỉ tính đơn hàng hoàn thành
+                </small>
+
+            </div>
+
+        </div>
+
+        <div class="col-md-4">
+
+            <div class="dt-stat-card">
+
+                <div class="dt-stat-icon dt-blue">
+                    <i class="bi bi-people"></i>
+                </div>
+
+                <div class="dt-stat-label">
+                    Khách hàng đặt hàng
+                </div>
+
+                <div class="dt-stat-value">
+                    @Model.TongKhachHangDatHang.ToString("N0")
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="col-md-4">
+
+            <div class="dt-stat-card">
+
+                <div class="dt-stat-icon dt-green">
+                    <i class="bi bi-graph-up-arrow"></i>
+                </div>
+
+                <div class="dt-stat-label">
+                    Tỷ lệ hoàn thành
+                </div>
+
+                <div class="dt-stat-value dt-text-green">
+                    @Model.TyLeHoanThanh.ToString("N2")%
+                </div>
+
+                <small>
+                    @Model.DonHoanThanh / @Model.TongDonHang đơn
+                </small>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- BIEU DO DOANH THU -->
+
+    <div class="dt-card mb-4">
+
+        <h5 class="dt-card-title">
+            <i class="bi bi-bar-chart-line"></i>
+            Biểu đồ doanh thu theo ngày
+        </h5>
+
+        <p class="dt-description">
+            Thống kê theo ngày thanh toán thành công.
+        </p>
+
+        <div class="dt-chart-large">
+            <canvas id="dtRevenueChart"></canvas>
+        </div>
+
+        @if (Model.TongDoanhThu == 0)
+        {
+            <div class="dt-empty-note mt-3">
+                Chưa phát sinh doanh thu trong khoảng thời gian này.
+            </div>
+        }
+
+    </div>
+
+
+    <!-- BIEU DO TRANG THAI VA THANH TOAN -->
+
+    <div class="row g-3 mb-4">
+
+        <div class="col-xl-6">
+
+            <div class="dt-card h-100">
+
+                <h5 class="dt-card-title">
+                    <i class="bi bi-pie-chart"></i>
+                    Trạng thái đơn hàng
+                </h5>
+
+                @if (Model.TongDonHang > 0)
+                {
+                    <div class="dt-chart-small">
+                        <canvas id="dtOrderChart"></canvas>
+                    </div>
+                }
+                else
+                {
+                    <div class="dt-empty">
+
+                        <i class="bi bi-bag-x"></i>
+
+                        <p>Chưa có đơn hàng trong kỳ.</p>
+
+                    </div>
+                }
+
+                <div class="dt-status-list">
+
+                    @foreach (var item in Model.ThongKeTrangThai)
+                    {
+                        <div class="dt-status-row">
+
+                            <span>
+                                <span class="dt-status-dot dt-status-@item.MaTrangThai">
+                                </span>
+
+                                @item.TenTrangThai
+                            </span>
+
+                            <strong>
+                                @item.SoLuong
+                            </strong>
+
+                        </div>
+                    }
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="col-xl-6">
+
+            <div class="dt-card h-100">
+
+                <h5 class="dt-card-title">
+                    <i class="bi bi-credit-card"></i>
+                    Phương thức thanh toán
+                </h5>
+
+                @if (Model.TongDoanhThu > 0)
+                {
+                    <div class="dt-chart-small">
+                        <canvas id="dtPaymentChart"></canvas>
+                    </div>
+                }
+                else
+                {
+                    <div class="dt-empty">
+
+                        <i class="bi bi-wallet2"></i>
+
+                        <p>Chưa có giao dịch thành công.</p>
+
+                    </div>
+                }
+
+                @foreach (var item in Model.ThongKeThanhToan)
+                {
+                    <div class="dt-payment-row">
+
+                        <div>
+
+                            <strong>
+                                @item.PhuongThuc
+                            </strong>
+
+                            <small>
+                                @item.SoGiaoDich giao dịch thành công
+                            </small>
+
+                        </div>
+
+                        <strong class="dt-text-green">
+                            @item.DoanhThu.ToString("N0") đ
+                        </strong>
+
+                    </div>
+                }
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- TOP 5 SAN PHAM -->
+
+    <div class="dt-card mb-4">
+
+        <h5 class="dt-card-title">
+
+            <i class="bi bi-trophy"></i>
+
+            Top 5 sản phẩm bán chạy
+
+        </h5>
+
+        <p class="dt-description">
+            Xếp hạng theo số lượng sản phẩm thuộc đơn hàng hoàn thành.
+        </p>
+
+        @if (Model.TopSanPham.Any())
+        {
+            int stt = 1;
+
+            <div class="table-responsive">
+
+                <table class="table dt-table align-middle">
+
+                    <thead>
+
+                        <tr>
+                            <th>Hạng</th>
+                            <th>Sản phẩm</th>
+                            <th>Danh mục</th>
+                            <th class="text-end">
+                                Đã bán
+                            </th>
+                            <th class="text-end">
+                                Giá trị bán hàng
+                            </th>
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        @foreach (var item in Model.TopSanPham)
+                        {
+                            <tr>
+
+                                <td>
+                                    <span class="dt-rank">
+                                        #@(stt++)
+                                    </span>
+                                </td>
+
+                                <td>
+
+                                    <div class="dt-product">
+
+                                        @if (!string.IsNullOrWhiteSpace(item.HinhAnh))
+                                        {
+                                            <img src="@Url.Content(item.HinhAnh)"
+                                                 alt="@item.TenSanPham"
+                                                 class="dt-product-image" />
+                                        }
+                                        else
+                                        {
+                                            <div class="dt-product-placeholder">
+                                                <i class="bi bi-image"></i>
+                                            </div>
+                                        }
+
+                                        <div>
+
+                                            <a asp-controller="SanPham"
+                                               asp-action="Details"
+                                               asp-route-id="@item.MaSanPham"
+                                               class="dt-product-name">
+
+                                                @item.TenSanPham
+
+                                            </a>
+
+                                            <small>
+                                                SP#@item.MaSanPham
+                                            </small>
+
+                                        </div>
+
+                                    </div>
+
+                                </td>
+
+                                <td>
+                                    @item.TenDanhMuc
+                                </td>
+
+                                <td class="text-end fw-bold">
+                                    @item.SoLuongDaBan.ToString("N0")
+                                </td>
+
+                                <td class="text-end dt-text-green fw-bold">
+                                    @item.GiaTriBanHang.ToString("N0") đ
+                                </td>
+
+                            </tr>
+                        }
+
+                    </tbody>
+
+                </table>
+
+            </div>
+        }
+        else
+        {
+            <div class="dt-empty">
+
+                <i class="bi bi-box-seam"></i>
+
+                <h6>Chưa có sản phẩm bán chạy</h6>
+
+                <p>
+                    Dữ liệu sẽ xuất hiện khi có đơn hàng hoàn thành.
+                </p>
+
+            </div>
+        }
+
+    </div>
+
+
+    <!-- GHI CHU NGHIEP VU -->
+
+    <div class="dt-info-box">
+
+        <i class="bi bi-info-circle"></i>
+
+        <div>
+
+            <strong>Lưu ý thống kê</strong>
+
+            <p>
+                Doanh thu thực thu chỉ tính các giao dịch
+                có trạng thái Đã thanh toán và có ngày thanh toán.
+                Số lượng đơn hàng được thống kê theo ngày đặt hàng.
+                Doanh thu hôm nay và tháng này không phụ thuộc
+                bộ lọc thời gian.
+            </p>
+
+            <p class="mb-0">
+                Giá trị bán hàng của sản phẩm chưa trừ
+                voucher cấp đơn hàng và không bao gồm
+                phí vận chuyển. Đây không phải lợi nhuận.
+            </p>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- DU LIEU CHO CHART.JS -->
+
+<script type="application/json" id="dtChartData">
+    @Html.Raw(JsonSerializer.Serialize(chartData))
+</script>
+
+
+@section Scripts {
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.9/dist/chart.umd.min.js">
+    </script>
+
+}

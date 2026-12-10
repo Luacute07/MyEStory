@@ -1,0 +1,524 @@
+﻿@using System.Linq
+@model IEnumerable<MyEStory.Models.ViewModels.MaGiamGiaViewModel>
+
+@{
+    ViewData["Title"] = "Quản lý mã giảm giá";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+
+    int stt = 1;
+
+    string? loaiGiamGia = ViewBag.LoaiGiamGia;
+    string? trangThai = ViewBag.TrangThai;
+}
+
+<div class="admin-page-heading">
+    <div>
+        <h1 class="admin-page-title">
+            Quản lý mã giảm giá
+        </h1>
+
+        <p class="admin-page-subtitle">
+            Quản lý voucher và các chương trình ưu đãi
+        </p>
+    </div>
+
+    <a asp-action="Create"
+       class="btn admin-btn-primary">
+
+        <i class="bi bi-plus-circle"></i>
+        Thêm mã giảm giá
+
+    </a>
+</div>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show">
+        <i class="bi bi-check-circle me-2"></i>
+
+        @TempData["Success"]
+
+        <button type="button"
+                class="btn-close"
+                data-bs-dismiss="alert">
+        </button>
+    </div>
+}
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show">
+        <i class="bi bi-exclamation-circle me-2"></i>
+
+        @TempData["Error"]
+
+        <button type="button"
+                class="btn-close"
+                data-bs-dismiss="alert">
+        </button>
+    </div>
+}
+
+<!-- THONG KE -->
+
+<div class="row g-3 mb-4">
+
+    <div class="col-xl-2 col-md-4 col-6">
+        <div class="mg-stat-card">
+            <div class="mg-stat-icon mg-green">
+                <i class="bi bi-ticket-perforated"></i>
+            </div>
+
+            <span>Tổng mã giảm giá</span>
+            <h3>@ViewBag.TongMaGiamGia</h3>
+        </div>
+    </div>
+
+    <div class="col-xl-2 col-md-4 col-6">
+        <div class="mg-stat-card">
+            <div class="mg-stat-icon mg-green">
+                <i class="bi bi-check-circle"></i>
+            </div>
+
+            <span>Đang hiệu lực</span>
+            <h3>@ViewBag.DangHieuLuc</h3>
+        </div>
+    </div>
+
+    <div class="col-xl-2 col-md-4 col-6">
+        <div class="mg-stat-card">
+            <div class="mg-stat-icon mg-red">
+                <i class="bi bi-clock-history"></i>
+            </div>
+
+            <span>Hết hạn</span>
+            <h3>@ViewBag.HetHan</h3>
+        </div>
+    </div>
+
+    <div class="col-xl-2 col-md-4 col-6">
+        <div class="mg-stat-card">
+            <div class="mg-stat-icon mg-blue">
+                <i class="bi bi-calendar-event"></i>
+            </div>
+
+            <span>Chưa bắt đầu</span>
+            <h3>@ViewBag.ChuaBatDau</h3>
+        </div>
+    </div>
+
+    <div class="col-xl-2 col-md-4 col-6">
+        <div class="mg-stat-card">
+            <div class="mg-stat-icon mg-gray">
+                <i class="bi bi-power"></i>
+            </div>
+
+            <span>Đã tắt</span>
+            <h3>@ViewBag.DaTat</h3>
+        </div>
+    </div>
+
+    <div class="col-xl-2 col-md-4 col-6">
+        <div class="mg-stat-card">
+            <div class="mg-stat-icon mg-purple">
+                <i class="bi bi-bar-chart"></i>
+            </div>
+
+            <span>Lượt sử dụng</span>
+            <h3>@ViewBag.TongLuotSuDung</h3>
+        </div>
+    </div>
+
+</div>
+
+<!-- TIM KIEM VA BO LOC -->
+
+<div class="mg-card mb-4">
+
+    <h5 class="mg-card-title">
+        <i class="bi bi-funnel"></i>
+        Tìm kiếm và bộ lọc
+    </h5>
+
+    <form asp-action="Index" method="get">
+
+        <div class="row g-3 align-items-end">
+
+            <div class="col-lg-4">
+
+                <label class="form-label">
+                    Tìm mã giảm giá
+                </label>
+
+                <input type="text"
+                       name="keyword"
+                       value="@ViewBag.Keyword"
+                       class="form-control"
+                       placeholder="Nhập mã giảm giá..." />
+
+            </div>
+
+            <div class="col-lg-3">
+
+                <label class="form-label">
+                    Loại giảm giá
+                </label>
+
+                <select name="loaiGiamGia"
+                        class="form-select">
+
+                    <option value="">
+                        Tất cả loại
+                    </option>
+
+                    <option value="PhanTram"
+                            selected="@(loaiGiamGia == "PhanTram")">
+                        Phần trăm
+                    </option>
+
+                    <option value="SoTien"
+                            selected="@(loaiGiamGia == "SoTien")">
+                        Số tiền cố định
+                    </option>
+
+                </select>
+
+            </div>
+
+            <div class="col-lg-3">
+
+                <label class="form-label">
+                    Trạng thái
+                </label>
+
+                <select name="trangThai"
+                        class="form-select">
+
+                    <option value="">Tất cả</option>
+
+                    <option value="hieuluc"
+                            selected="@(trangThai == "hieuluc")">
+                        Đang hiệu lực
+                    </option>
+
+                    <option value="chuabatdau"
+                            selected="@(trangThai == "chuabatdau")">
+                        Chưa bắt đầu
+                    </option>
+
+                    <option value="hethan"
+                            selected="@(trangThai == "hethan")">
+                        Hết hạn
+                    </option>
+
+                    <option value="hetluot"
+                            selected="@(trangThai == "hetluot")">
+                        Hết lượt sử dụng
+                    </option>
+
+                    <option value="datat"
+                            selected="@(trangThai == "datat")">
+                        Đã tắt
+                    </option>
+
+                </select>
+
+            </div>
+
+            <div class="col-lg-2">
+
+                <div class="d-flex gap-2">
+
+                    <button type="submit"
+                            class="btn admin-btn-primary flex-grow-1">
+
+                        <i class="bi bi-search"></i>
+                        Tìm
+
+                    </button>
+
+                    <a asp-action="Index"
+                       class="btn btn-outline-secondary"
+                       title="Làm mới">
+
+                        <i class="bi bi-arrow-clockwise"></i>
+
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </form>
+
+</div>
+
+<!-- DANH SACH VOUCHER -->
+
+<div class="mg-card">
+
+    <div class="d-flex justify-content-between
+        align-items-center mb-3">
+
+        <h5 class="mg-card-title mb-0">
+            <i class="bi bi-ticket-perforated"></i>
+            Danh sách mã giảm giá
+        </h5>
+
+        <span class="text-muted">
+            @Model.Count() kết quả
+        </span>
+
+    </div>
+
+    <div class="table-responsive">
+
+        <table class="table mg-table align-middle">
+
+            <thead>
+                <tr>
+                    <th>STT</th>
+                    <th>Mã giảm giá</th>
+                    <th>Giá trị giảm</th>
+                    <th>Điều kiện</th>
+                    <th>Lượt sử dụng</th>
+                    <th>Thời gian</th>
+                    <th>Trạng thái</th>
+                    <th>Thao tác</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                @if (!Model.Any())
+                {
+                    <tr>
+                        <td colspan="8">
+
+                            <div class="mg-empty">
+
+                                <i class="bi bi-ticket-perforated"></i>
+
+                                <h5>Chưa có mã giảm giá</h5>
+
+                                <p>
+                                    Không tìm thấy voucher phù hợp.
+                                </p>
+
+                                <a asp-action="Create"
+                                   class="btn admin-btn-primary">
+
+                                    Thêm mã giảm giá
+
+                                </a>
+
+                            </div>
+
+                        </td>
+                    </tr>
+                }
+
+                @foreach (var item in Model)
+                {
+                    var percent = item.SoLuong > 0
+                        ? Math.Min(
+                            100,
+                            item.SoLuotDaSuDung * 100.0
+                            / item.SoLuong)
+                        : 0;
+
+                    <tr>
+
+                        <td>@(stt++)</td>
+
+                        <td>
+
+                            <div class="mg-code">
+
+                                <i class="bi bi-ticket-perforated"></i>
+
+                                <strong>
+                                    @item.TenMaGiamGia
+                                </strong>
+
+                            </div>
+
+                            <small class="text-muted">
+                                @item.TenLoaiGiamGia
+                            </small>
+
+                        </td>
+
+                        <td>
+
+                            <strong class="mg-price">
+                                @item.HienThiGiaTriGiam
+                            </strong>
+
+                            @if (item.GiamToiDa.HasValue)
+                            {
+                                <small class="d-block text-muted">
+                                    Tối đa:
+                                    @item.GiamToiDa.Value.ToString("N0") đ
+                                </small>
+                            }
+
+                        </td>
+
+                        <td>
+
+                            <small class="text-muted">
+                                Đơn tối thiểu
+                            </small>
+
+                            <div>
+                                @item.DonHangToiThieu.ToString("N0") đ
+                            </div>
+
+                        </td>
+
+                        <td>
+
+                            <div class="mg-usage">
+
+                                <div class="d-flex justify-content-between">
+
+                                    <strong>
+                                        @item.SoLuotDaSuDung/@item.SoLuong
+                                    </strong>
+
+                                    <small>
+                                        @percent.ToString("0")%
+                                    </small>
+
+                                </div>
+
+                                <progress class="mg-progress"
+                                          value="@percent.ToString(System.Globalization.CultureInfo.InvariantCulture)"
+                                          max="100">
+                                </progress>
+
+                                <small class="text-muted">
+                                    Còn @item.SoLuongConLai lượt
+                                </small>
+
+                            </div>
+
+                        </td>
+
+                        <td class="mg-date">
+
+                            <div>
+                                @item.NgayBatDau.ToString("dd/MM/yyyy HH:mm")
+                            </div>
+
+                            <small class="text-muted">
+                                đến
+                            </small>
+
+                            <div>
+                                @item.NgayKetThuc.ToString("dd/MM/yyyy HH:mm")
+                            </div>
+
+                        </td>
+
+                        <td>
+
+                            <span class="mg-status @item.MauTrangThai">
+                                @item.TenTrangThai
+                            </span>
+
+                        </td>
+
+                        <td>
+
+                            <div class="mg-actions">
+
+                                <a asp-action="Details"
+                                   asp-route-id="@item.MaVoucher"
+                                   class="mg-action mg-action-view"
+                                   title="Xem chi tiết">
+
+                                    <i class="bi bi-eye"></i>
+
+                                </a>
+
+                                <a asp-action="Edit"
+                                   asp-route-id="@item.MaVoucher"
+                                   class="mg-action mg-action-edit"
+                                   title="Chỉnh sửa">
+
+                                    <i class="bi bi-pencil-square"></i>
+
+                                </a>
+
+                                <form asp-action="ToggleStatus"
+                                      asp-route-id="@item.MaVoucher"
+                                      method="post"
+                                      data-mg-confirm="@(item.TrangThai
+                                          ? "Bạn có muốn tắt mã giảm giá này?"
+                                          : "Bạn có muốn bật mã giảm giá này?")">
+
+                                    @Html.AntiForgeryToken()
+
+                                    <input type="hidden"
+                                           name="trangThai"
+                                           value="@((!item.TrangThai).ToString().ToLowerInvariant())" />
+
+                                    <button type="submit"
+                                            class="mg-action mg-action-toggle"
+                                            title="Bật hoặc tắt voucher">
+
+                                        <i class="bi @(item.TrangThai
+                                            ? "bi-toggle-on"
+                                            : "bi-toggle-off")">
+                                        </i>
+
+                                    </button>
+
+                                </form>
+
+                                @if (item.SoLuotDaSuDung == 0)
+                                {
+                                    <a asp-action="Delete"
+                                       asp-route-id="@item.MaVoucher"
+                                       class="mg-action mg-action-delete"
+                                       title="Xóa voucher">
+
+                                        <i class="bi bi-trash"></i>
+
+                                    </a>
+                                }
+                                else
+                                {
+                                    <button type="button"
+                                            class="mg-action mg-action-disabled"
+                                            title="Voucher đã được sử dụng"
+                                            disabled>
+
+                                        <i class="bi bi-lock"></i>
+
+                                    </button>
+                                }
+
+                            </div>
+
+                        </td>
+
+                    </tr>
+                }
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    <div class="mg-table-footer">
+        Hiển thị @Model.Count() /
+        @ViewBag.TongMaGiamGia mã giảm giá
+    </div>
+
+</div>

@@ -1,0 +1,28 @@
+﻿@model int
+
+@{
+    bool daDangNhap =
+        User.Identity?.IsAuthenticated == true;
+
+    bool laKhachHang =
+        User.IsInRole("KhachHang");
+}
+
+@if (!daDangNhap || laKhachHang)
+{
+    <button type="button"
+            class="store-wishlist-btn js-wishlist-toggle"
+            data-product-id="@Model"
+            data-liked="false"
+            aria-pressed="false"
+            aria-label="Thêm vào yêu thích"
+            title="Thêm vào yêu thích">
+
+        <i class="bi bi-heart"></i>
+
+        <span class="wishlist-button-text">
+            Yêu thích
+        </span>
+
+    </button>
+}

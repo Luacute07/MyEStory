@@ -1,0 +1,275 @@
+﻿@model MyEStory.Models.ViewModels.SanPhamViewModel
+
+<div asp-validation-summary="ModelOnly"
+     class="text-danger mb-3"></div>
+
+<div class="row g-4">
+
+    <!-- THÔNG TIN SẢN PHẨM -->
+    <div class="col-lg-8">
+
+        <div class="sp-form-card">
+
+            <h5>
+                <i class="bi bi-box-seam"></i>
+                Thông tin sản phẩm
+            </h5>
+
+            <div class="mb-3">
+                <label asp-for="TenSanPham"
+                       class="form-label"></label>
+
+                <input asp-for="TenSanPham"
+                       class="form-control"
+                       placeholder="Nhập tên sản phẩm..." />
+
+                <span asp-validation-for="TenSanPham"
+                      class="text-danger"></span>
+            </div>
+
+            <div class="row">
+
+                <div class="col-md-6 mb-3">
+
+                    <label asp-for="MaDanhMuc"
+                           class="form-label"></label>
+
+                    <select asp-for="MaDanhMuc"
+                            asp-items="Model.DanhSachDanhMuc"
+                            class="form-select">
+
+                        <option value="">-- Chọn danh mục --</option>
+
+                    </select>
+
+                    <span asp-validation-for="MaDanhMuc"
+                          class="text-danger"></span>
+
+                </div>
+
+                <div class="col-md-6 mb-3">
+
+                    <label asp-for="MaNhaCungCap"
+                           class="form-label"></label>
+
+                    <select asp-for="MaNhaCungCap"
+                            asp-items="Model.DanhSachNhaCungCap"
+                            class="form-select">
+
+                        <option value="">-- Chọn nhà cung cấp --</option>
+
+                    </select>
+
+                    <span asp-validation-for="MaNhaCungCap"
+                          class="text-danger"></span>
+
+                </div>
+
+            </div>
+
+            <div class="mb-3">
+
+                <label asp-for="MoTa"
+                       class="form-label"></label>
+
+                <textarea asp-for="MoTa"
+                          class="form-control"
+                          rows="6"
+                          placeholder="Nhập mô tả chi tiết sản phẩm..."></textarea>
+
+                <span asp-validation-for="MoTa"
+                      class="text-danger"></span>
+
+            </div>
+
+        </div>
+
+        <!-- GIÁ BÁN VÀ TỒN KHO -->
+
+        <div class="sp-form-card">
+
+            <h5>
+                <i class="bi bi-cash-stack"></i>
+                Giá bán và tồn kho
+            </h5>
+
+            <div class="row">
+
+                <div class="col-md-6 mb-3">
+
+                    <label asp-for="DonGia"
+                           class="form-label"></label>
+
+                    <div class="input-group">
+
+                        <input asp-for="DonGia"
+                               type="number"
+                               min="1"
+                               step="1"
+                               class="form-control" />
+
+                        <span class="input-group-text">VNĐ</span>
+
+                    </div>
+
+                    <span asp-validation-for="DonGia"
+                          class="text-danger"></span>
+
+                </div>
+
+                <div class="col-md-6 mb-3">
+
+                    <label asp-for="GiaKhuyenMai"
+                           class="form-label"></label>
+
+                    <div class="input-group">
+
+                        <input asp-for="GiaKhuyenMai"
+                               type="number"
+                               min="1"
+                               step="1"
+                               class="form-control" />
+
+                        <span class="input-group-text">VNĐ</span>
+
+                    </div>
+
+                    <span asp-validation-for="GiaKhuyenMai"
+                          class="text-danger"></span>
+
+                </div>
+
+            </div>
+
+            <div class="mb-3">
+
+                <label asp-for="SoLuongTon"
+                       class="form-label"></label>
+
+                <input asp-for="SoLuongTon"
+                       type="number"
+                       min="0"
+                       class="form-control" />
+
+                <span asp-validation-for="SoLuongTon"
+                      class="text-danger"></span>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- HÌNH ẢNH VÀ TRẠNG THÁI -->
+
+    <div class="col-lg-4">
+
+        <div class="sp-form-card">
+
+            <h5>
+                <i class="bi bi-images"></i>
+                Hình ảnh sản phẩm
+            </h5>
+
+            <!-- ẢNH ĐẠI DIỆN -->
+
+            <label class="form-label">
+                Ảnh đại diện
+            </label>
+
+            <label class="sp-upload-box" for="FileAnh">
+
+                <img id="previewAnhChinh"
+                     src="@Model.HinhAnhHienTai"
+                     alt="Ảnh đại diện"
+                     hidden="@(string.IsNullOrEmpty(Model.HinhAnhHienTai))" />
+
+                <div id="placeholderAnhChinh"
+                     hidden="@(!string.IsNullOrEmpty(Model.HinhAnhHienTai))">
+
+                    <i class="bi bi-cloud-arrow-up"></i>
+
+                    <p>Nhấn để chọn ảnh</p>
+
+                    <small>JPG, PNG, WEBP - Tối đa 5MB</small>
+
+                </div>
+
+            </label>
+
+            <input asp-for="FileAnh"
+                   type="file"
+                   accept=".jpg,.jpeg,.png,.webp"
+                   class="d-none"
+                   onchange="previewProductImage(document.getElementById('FileAnh'), 'previewAnhChinh', 'placeholderAnhChinh')" />
+            <span asp-validation-for="FileAnh"
+                  class="text-danger"></span>
+
+            <!-- ẢNH BỔ SUNG -->
+
+            <label class="form-label mt-4">
+                Ảnh bổ sung
+            </label>
+
+            <label class="sp-upload-box" for="FileAnhPhu">
+
+                <img id="previewAnhPhu"
+                     src="@Model.AnhPhuHienTai"
+                     alt="Ảnh bổ sung"
+                     hidden="@(string.IsNullOrEmpty(Model.AnhPhuHienTai))" />
+
+                <div id="placeholderAnhPhu"
+                     hidden="@(!string.IsNullOrEmpty(Model.AnhPhuHienTai))">
+
+                    <i class="bi bi-image"></i>
+
+                    <p>Thêm ảnh bổ sung</p>
+
+                    <small>JPG, PNG, WEBP - Tối đa 5MB</small>
+
+                </div>
+
+            </label>
+
+            <input asp-for="FileAnhPhu"
+                   type="file"
+                   accept=".jpg,.jpeg,.png,.webp"
+                   class="d-none"
+                   onchange="previewProductImage(document.getElementById('FileAnhPhu'), 'previewAnhPhu', 'placeholderAnhPhu')" />
+
+            <span asp-validation-for="FileAnhPhu"
+                  class="text-danger"></span>
+
+        </div>
+
+        <!-- TRẠNG THÁI -->
+
+        <div class="sp-form-card">
+
+            <h5>
+                <i class="bi bi-toggle-on"></i>
+                Trạng thái
+            </h5>
+
+            <div class="form-check form-switch">
+
+                <input asp-for="TrangThai"
+                       class="form-check-input"
+                       role="switch" />
+
+                <label asp-for="TrangThai"
+                       class="form-check-label"></label>
+
+            </div>
+
+            <small class="text-muted">
+                Bật để cho phép sản phẩm hiển thị
+                trên cửa hàng khi chức năng bán hàng
+                được kết nối.
+            </small>
+
+        </div>
+
+    </div>
+
+</div>

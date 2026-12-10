@@ -1,0 +1,184 @@
+﻿@model MyEStory.Models.ViewModels.CapNhatTonKhoViewModel
+
+@{
+    ViewData["Title"] = "Nhập thêm hàng";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="admin-page-heading">
+
+    <div>
+
+        <h1 class="admin-page-title">
+            Nhập thêm hàng
+        </h1>
+
+        <p class="admin-page-subtitle">
+            Bổ sung số lượng hàng hóa vào kho
+        </p>
+
+    </div>
+
+    <a asp-action="Index"
+       class="btn btn-outline-secondary">
+
+        <i class="bi bi-arrow-left"></i>
+        Quay lại
+
+    </a>
+
+</div>
+
+<form asp-action="NhapHang"
+      asp-route-id="@Model.MaSanPham"
+      method="post">
+
+    @Html.AntiForgeryToken()
+
+    <input asp-for="MaSanPham"
+           type="hidden" />
+
+    <div class="row g-4">
+
+        <!-- THONG TIN SAN PHAM -->
+
+        <div class="col-lg-4">
+
+            <div class="tk-card">
+
+                <h5 class="tk-card-title">
+
+                    <i class="bi bi-box-seam"></i>
+                    Thông tin sản phẩm
+
+                </h5>
+
+                @if (!string.IsNullOrEmpty(Model.HinhAnh))
+                {
+                    <img src="@Url.Content(Model.HinhAnh)"
+                         alt="@Model.TenSanPham"
+                         class="tk-detail-image" />
+                }
+                else
+                {
+                    <div class="tk-detail-no-image">
+
+                        <i class="bi bi-image"></i>
+
+                    </div>
+                }
+
+                <h5 class="mt-3">
+                    @Model.TenSanPham
+                </h5>
+
+                <p class="text-muted">
+                    @Model.TenDanhMuc
+                </p>
+
+                <hr />
+
+                <div class="tk-current-stock">
+
+                    <span>Số lượng tồn hiện tại</span>
+
+                    <h2>@Model.SoLuongHienTai</h2>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- FORM NHAP HANG -->
+
+        <div class="col-lg-8">
+
+            <div class="tk-card">
+
+                <h5 class="tk-card-title">
+
+                    <i class="bi bi-box-arrow-in-down"></i>
+                    Thông tin nhập hàng
+
+                </h5>
+
+                <div asp-validation-summary="ModelOnly"
+                     class="text-danger mb-3"></div>
+
+                <div class="mb-4">
+
+                    <label asp-for="SoLuongNhap"
+                           class="form-label"></label>
+
+                    <input asp-for="SoLuongNhap"
+                           type="number"
+                           min="1"
+                           step="1"
+                           required
+                           class="form-control"
+                           data-stock-input="add"
+                           data-current="@Model.SoLuongHienTai"
+                           data-result="ketQuaNhapHang"
+                           data-description="moTaNhapHang" />
+
+                    <span asp-validation-for="SoLuongNhap"
+                          class="text-danger"></span>
+
+                </div>
+
+                <!-- KET QUA SAU KHI NHAP -->
+
+                <div class="tk-result-box">
+
+                    <span>Số lượng sau khi nhập</span>
+
+                    <h2 id="ketQuaNhapHang">
+
+                        @((long)Model.SoLuongHienTai + Model.SoLuongNhap)
+
+                    </h2>
+
+                    <small id="moTaNhapHang">
+
+                        Số lượng hiện tại + Số lượng nhập thêm
+
+                    </small>
+
+                </div>
+
+                <div class="alert alert-info mt-4">
+
+                    <i class="bi bi-info-circle"></i>
+
+                    Số lượng nhập thêm sẽ được cộng
+                    vào số lượng tồn kho hiện tại.
+
+                </div>
+
+                <div class="tk-form-footer">
+
+                    <a asp-action="Index"
+                       class="btn btn-outline-secondary">
+
+                        Hủy bỏ
+
+                    </a>
+
+                    <button type="submit"
+                            class="admin-btn-primary">
+
+                        <i class="bi bi-check-circle"></i>
+                        Xác nhận nhập hàng
+
+                    </button>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</form>

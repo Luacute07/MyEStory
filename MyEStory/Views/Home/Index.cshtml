@@ -1,0 +1,508 @@
+﻿@model MyEStory.Models.ViewModels.HomePageViewModel
+
+@{
+    ViewData["Title"] = "Trang chủ";
+
+    Layout = "~/Views/Shared/_StoreLayout.cshtml";
+
+    var daDangNhap =
+        User.Identity?.IsAuthenticated == true;
+
+    var dangTimKiem =
+        !string.IsNullOrWhiteSpace(Model.Keyword) ||
+        Model.MaDanhMuc.HasValue;
+
+    var danhMucDangChon = Model.DanhMucs
+        .FirstOrDefault(x =>
+            x.MaDanhMuc == Model.MaDanhMuc);
+
+    var returnUrl =
+        Context.Request.PathBase.ToString() +
+        Context.Request.Path.ToString() +
+        Context.Request.QueryString.ToString();
+}
+
+<!-- ======================================= -->
+<!-- 1. BANNER -->
+<!-- ======================================= -->
+@if (!dangTimKiem)
+{
+    <section class="store-section">
+
+        @if (Model.Banners.Any())
+        {
+            <div class="store-hero store-hero-@Model.Banners.Count">
+
+                @foreach (var banner in Model.Banners)
+                {
+                    var link = banner.LienKet?.Trim();
+
+                    var lienKetHopLe =
+                        !string.IsNullOrWhiteSpace(link) &&
+                        (
+                            Url.IsLocalUrl(link) ||
+                            link.StartsWith("#") ||
+                            (
+                                Uri.TryCreate(
+                                    link,
+                                    UriKind.Absolute,
+                                    out var uri) &&
+                                (
+                                    uri.Scheme == Uri.UriSchemeHttps ||
+                                    uri.Scheme == Uri.UriSchemeHttp
+                                )
+                            )
+                        );
+
+                    <a href="@(lienKetHopLe ? Url.Content(link!) : "#danh-muc")"
+                       class="store-banner"
+                       title="@banner.TieuDe">
+
+                        <img src="@Url.Content(banner.HinhAnh)"
+                             alt="@banner.TieuDe"
+                             data-store-image />
+
+                        <div class="store-banner-placeholder"
+                             hidden>
+
+                            <i class="bi bi-image"></i>
+
+                            <strong>@banner.TieuDe</strong>
+
+                        </div>
+
+                    </a>
+                }
+
+            </div>
+        }
+        else
+        {
+            <div class="store-default-banner">
+
+                <div>
+
+                    <span class="store-banner-label">
+
+                        MYESTORE SHOPPING
+
+                    </span>
+
+                    <h1>Mua sắm thả ga</h1>
+
+                    <p>
+                        Khám phá sản phẩm chất lượng
+                        cùng những ưu đãi hấp dẫn.
+                    </p>
+
+                    <a href="#san-pham-goi-y">
+
+                        Khám phá ngay
+
+                        <i class="bi bi-arrow-right"></i>
+
+                    </a>
+
+                </div>
+
+                <i class="bi bi-bag-heart store-banner-icon"></i>
+
+            </div>
+        }
+
+    </section>
+}
+
+<!-- ======================================= -->
+<!-- 2. CAM KẾT CỬA HÀNG -->
+<!-- ======================================= -->
+
+<div class="store-benefits">
+
+    <div>
+
+        <i class="bi bi-truck"></i>
+
+        <span>Giao hàng tiện lợi</span>
+
+    </div>
+
+    <div>
+
+        <i class="bi bi-shield-check"></i>
+
+        <span>Mua sắm an toàn</span>
+
+    </div>
+
+    <div>
+
+        <i class="bi bi-tags"></i>
+
+        <span>Ưu đãi hấp dẫn</span>
+
+    </div>
+
+    <div>
+
+        <i class="bi bi-headset"></i>
+
+        <span>Hỗ trợ khách hàng</span>
+
+    </div>
+
+</div>
+
+<!-- ======================================= -->
+<!-- 3. DANH MỤC SẢN PHẨM -->
+<!-- ======================================= -->
+
+<section class="store-section"
+         id="danh-muc">
+
+    <div class="store-section-heading">
+
+        <h2>
+
+            <i class="bi bi-grid"></i>
+
+            Danh mục sản phẩm
+
+        </h2>
+
+        <a asp-controller="CuaHang"
+           asp-action="Index">
+
+            Tất cả
+            <i class="bi bi-chevron-right"></i>
+
+        </a>
+    </div>
+
+    @if (Model.DanhMucs.Any())
+    {
+        <div class="store-category-grid">
+
+            @foreach (var item in Model.DanhMucs)
+            {
+                var categoryUrl = Url.Action(
+                    "Index",
+                    "CuaHang",
+                    new { maDanhMuc = item.MaDanhMuc });
+
+                var link = daDangNhap
+                    ? categoryUrl
+                    : Url.Action(
+                        "Login",
+                        "Account",
+                        new { returnUrl = categoryUrl });
+
+                <a href="@link"
+                   class="store-category-card @(Model.MaDanhMuc == item.MaDanhMuc ? "active" : "")">
+
+                    <div class="store-category-image">
+
+                        @if (!string.IsNullOrWhiteSpace(item.HinhAnh))
+                        {
+                            <img src="@Url.Content(item.HinhAnh)"
+                                 alt="@item.TenDanhMuc"
+                                 loading="lazy"
+                                 data-store-image />
+                        }
+
+                        <div class="store-category-placeholder"
+                             hidden="@(!string.IsNullOrWhiteSpace(item.HinhAnh))">
+
+                            <i class="bi bi-grid"></i>
+
+                        </div>
+
+                    </div>
+
+                    <span>@item.TenDanhMuc</span>
+
+                </a>
+            }
+
+        </div>
+    }
+    else
+    {
+        <div class="store-empty">
+
+            <i class="bi bi-grid"></i>
+
+            <p>Chưa có danh mục sản phẩm.</p>
+
+        </div>
+    }
+
+</section>
+
+@if (dangTimKiem)
+{
+    <!-- =================================== -->
+    <!-- 4. KẾT QUẢ TÌM KIẾM -->
+    <!-- =================================== -->
+
+    <section class="store-section">
+
+        <div class="store-section-heading">
+
+            <h2>
+
+                <i class="bi bi-search"></i>
+
+                Kết quả tìm kiếm
+
+            </h2>
+
+            <a asp-controller="Home"
+               asp-action="Index">
+
+                Xóa bộ lọc
+
+            </a>
+
+        </div>
+
+        <div class="store-search-summary">
+
+            @if (!string.IsNullOrWhiteSpace(Model.Keyword))
+            {
+                <span>
+
+                    Từ khóa:
+                    <strong>@Model.Keyword</strong>
+
+                </span>
+            }
+
+            @if (danhMucDangChon != null)
+            {
+                <span>
+
+                    Danh mục:
+                    <strong>
+                        @danhMucDangChon.TenDanhMuc
+                    </strong>
+
+                </span>
+            }
+
+            <span>
+
+                Đang hiển thị
+                <strong>@Model.SanPhamGoiY.Count</strong>
+                sản phẩm
+
+            </span>
+
+        </div>
+
+        @if (Model.SanPhamGoiY.Any())
+        {
+            <div class="store-product-grid">
+
+                @foreach (var item in Model.SanPhamGoiY)
+                {
+                    <partial name="~/Views/Home/_ProductCard.cshtml"
+                             model="item" />
+                }
+
+            </div>
+        }
+        else
+        {
+            <div class="store-empty">
+
+                <i class="bi bi-search"></i>
+
+                <h3>Không tìm thấy sản phẩm</h3>
+
+                <p>
+                    Vui lòng thử lại với từ khóa khác.
+                </p>
+
+                <a asp-controller="Home"
+                   asp-action="Index"
+                   class="store-buy-btn">
+
+                    Về trang chủ
+
+                </a>
+
+            </div>
+        }
+
+    </section>
+}
+else
+{
+    <!-- =================================== -->
+    <!-- 5. FLASH SALE -->
+    <!-- =================================== -->
+
+    <section class="store-section store-flash-section"
+             id="flash-sale">
+
+        <div class="store-section-heading">
+
+            <h2 class="store-flash-title">
+
+                <i class="bi bi-lightning-charge-fill"></i>
+
+                FLASH SALE
+
+            </h2>
+
+            <a asp-controller="CuaHang"
+               asp-action="Index"
+               asp-route-khuyenMai="true"
+               asp-route-conHang="true">
+
+                Xem tất cả
+                <i class="bi bi-chevron-right"></i>
+
+            </a>
+
+        </div>
+
+        @if (Model.FlashSale.Any())
+        {
+            <div class="store-product-grid">
+
+                @foreach (var item in Model.FlashSale)
+                {
+                    <partial name="~/Views/Home/_ProductCard.cshtml"
+                             model="item" />
+                }
+
+            </div>
+        }
+        else
+        {
+            <div class="store-empty">
+
+                <i class="bi bi-lightning-charge"></i>
+
+                <p>
+                    Hiện chưa có sản phẩm khuyến mãi.
+                </p>
+
+            </div>
+        }
+
+    </section>
+
+    <!-- =================================== -->
+    <!-- 6. SẢN PHẨM NỔI BẬT -->
+    <!-- =================================== -->
+
+    <section class="store-section"
+             id="san-pham-noi-bat">
+
+        <div class="store-section-heading">
+
+            <h2>
+
+                <i class="bi bi-stars"></i>
+
+                Sản phẩm nổi bật
+
+            </h2>
+
+            <a asp-controller="CuaHang"
+               asp-action="Index"
+               asp-route-sapXep="phobien"
+               asp-route-conHang="true">
+
+                Xem thêm
+                <i class="bi bi-chevron-right"></i>
+
+            </a>
+
+        </div>
+
+        @if (Model.SanPhamNoiBat.Any())
+        {
+            <div class="store-product-grid">
+
+                @foreach (var item in Model.SanPhamNoiBat)
+                {
+                    <partial name="~/Views/Home/_ProductCard.cshtml"
+                             model="item" />
+                }
+
+            </div>
+        }
+        else
+        {
+            <div class="store-empty">
+
+                <i class="bi bi-box-seam"></i>
+
+                <p>Chưa có sản phẩm nổi bật.</p>
+
+            </div>
+        }
+
+    </section>
+
+    <!-- =================================== -->
+    <!-- 7. SẢN PHẨM GỢI Ý -->
+    <!-- =================================== -->
+
+    <section class="store-section"
+             id="san-pham-goi-y">
+
+        <div class="store-suggestion-heading">
+
+            <h2>
+
+                <i class="bi bi-hand-thumbs-up"></i>
+
+                GỢI Ý HÔM NAY
+
+            </h2>
+
+        </div>
+
+        @if (Model.SanPhamGoiY.Any())
+        {
+            <div class="store-product-grid">
+
+                @foreach (var item in Model.SanPhamGoiY)
+                {
+                    <partial name="~/Views/Home/_ProductCard.cshtml"
+                             model="item" />
+                }
+
+            </div>
+        }
+        else
+        {
+            <div class="store-empty">
+
+                <i class="bi bi-bag"></i>
+
+                <p>
+                    Sản phẩm đang được cập nhật.
+                </p>
+
+            </div>
+        }
+        <div class="shop-view-all">
+
+            <a asp-controller="CuaHang"
+               asp-action="Index">
+
+                Xem tất cả sản phẩm
+                <i class="bi bi-arrow-right"></i>
+
+            </a>
+
+        </div>
+
+    </section>
+}

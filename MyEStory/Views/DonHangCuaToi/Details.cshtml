@@ -1,0 +1,993 @@
+﻿@model MyEStory.Models.ViewModels.ChiTietDonHangCuaToiViewModel
+@using System.Globalization
+
+@{
+    ViewData["Title"] = $"Chi tiết đơn hàng #{Model.MaDonHang}";
+
+    Layout = "~/Views/Shared/_StoreLayout.cshtml";
+
+    var vi = CultureInfo.GetCultureInfo("vi-VN");
+
+    string Tien(decimal? value)
+    {
+        return (value ?? 0m).ToString("N0", vi) + " đ";
+    }
+
+    var cacBuoc = new[]
+    {
+        new
+        {
+            Id = 1,
+            Ten = "Chờ xác nhận",
+            Icon = "bi-receipt"
+        },
+        new
+        {
+            Id = 2,
+            Ten = "Đã xác nhận",
+            Icon = "bi-check-circle"
+        },
+        new
+        {
+            Id = 3,
+            Ten = "Đang chuẩn bị",
+            Icon = "bi-box-seam"
+        },
+        new
+        {
+            Id = 4,
+            Ten = "Đang giao hàng",
+            Icon = "bi-truck"
+        },
+        new
+        {
+            Id = 5,
+            Ten = "Hoàn thành",
+            Icon = "bi-bag-check"
+        }
+    };
+}
+
+<div class="myorder-detail-page">
+
+    <!-- =====================================
+         1. BREADCRUMB
+         ===================================== -->
+
+    <div class="myorders-breadcrumb">
+
+        <a asp-controller="Home"
+           asp-action="Index">
+
+            <i class="bi bi-house-door"></i>
+            Trang chủ
+
+        </a>
+
+        <i class="bi bi-chevron-right"></i>
+
+        <a asp-controller="DonHangCuaToi"
+           asp-action="Index">
+
+            Đơn hàng của tôi
+
+        </a>
+
+        <i class="bi bi-chevron-right"></i>
+
+        <span>
+            #@Model.MaDonHang.ToString("D6")
+        </span>
+
+    </div>
+
+
+    <!-- =====================================
+         2. TIEU DE
+         ===================================== -->
+
+    <div class="myorder-detail-heading">
+
+        <div>
+
+            <a asp-action="Index"
+               class="myorder-back">
+
+                <i class="bi bi-arrow-left"></i>
+                Quay lại đơn hàng của tôi
+
+            </a>
+
+            <h1>
+
+                Chi tiết đơn hàng
+                #@Model.MaDonHang.ToString("D6")
+
+            </h1>
+
+            <p>
+
+                <i class="bi bi-calendar3"></i>
+
+                Ngày đặt:
+
+                @Model.NgayDat.ToString(
+                    "dd/MM/yyyy HH:mm")
+
+            </p>
+
+        </div>
+
+        <span class="myorders-status @Model.TrangThaiCss">
+
+            @Model.TenTrangThai
+
+        </span>
+
+    </div>
+
+
+    <!-- =====================================
+         3. THONG BAO
+         ===================================== -->
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success">
+
+            <i class="bi bi-check-circle"></i>
+
+            @TempData["Success"]
+
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger">
+
+            <i class="bi bi-exclamation-circle"></i>
+
+            @TempData["Error"]
+
+        </div>
+    }
+
+
+    <!-- =====================================
+         4. TIEN TRINH DON HANG
+         ===================================== -->
+
+    <section class="myorder-detail-card"
+             id="order-tracking">
+
+        <h2>
+
+            <i class="bi bi-truck"></i>
+
+            Tiến trình đơn hàng
+
+        </h2>
+
+        @if (Model.DaHuy)
+        {
+            <div class="myorder-cancelled">
+
+                <i class="bi bi-x-circle-fill"></i>
+
+                <div>
+
+                    <strong>
+                        Đơn hàng đã bị hủy
+                    </strong>
+
+                    <p>
+                        Đơn hàng này không còn
+                        được tiếp tục xử lý.
+                    </p>
+
+                </div>
+
+            </div>
+        }
+        else
+        {
+            <div class="myorder-timeline">
+
+                @foreach (var buoc in cacBuoc)
+                {
+                    var completed =
+                        Model.MaTrangThai > buoc.Id;
+
+                    var current =
+                        Model.MaTrangThai == buoc.Id;
+
+                    var active =
+                        completed || current;
+
+                    <div class="myorder-step
+                        @(active ? "is-active" : "")
+                        @(completed ? "is-completed" : "")
+                        @(current ? "is-current" : "")">
+
+                        <div class="myorder-step-icon">
+
+                            @if (completed)
+                            {
+                                <i class="bi bi-check-lg"></i>
+                            }
+                            else
+                            {
+                                <i class="bi @buoc.Icon"></i>
+                            }
+
+                        </div>
+
+                        <strong>
+                            @buoc.Ten
+                        </strong>
+
+                        @if (current)
+                        {
+                            <small>
+                                Trạng thái hiện tại
+                            </small>
+                        }
+
+                    </div>
+                }
+
+            </div>
+
+            @if (Model.DaHoanThanh)
+            {
+                <div class="myorder-success-note">
+
+                    <i class="bi bi-check-circle-fill"></i>
+
+                    Đơn hàng đã hoàn thành.
+                    Cảm ơn bạn đã mua sắm tại MYEStore!
+
+                </div>
+            }
+        }
+
+    </section>
+
+
+    <!-- =====================================
+         5. NGUOI NHAN VA VAN CHUYEN
+         ===================================== -->
+
+    <div class="myorder-detail-grid">
+
+        <!-- THONG TIN NGUOI NHAN -->
+
+        <section class="myorder-detail-card">
+
+            <h2>
+
+                <i class="bi bi-geo-alt"></i>
+
+                Thông tin người nhận
+
+            </h2>
+
+            <div class="myorder-recipient">
+
+                <strong>
+
+                    <i class="bi bi-person"></i>
+
+                    @Model.TenNguoiNhan
+
+                </strong>
+
+                <p>
+
+                    <i class="bi bi-telephone"></i>
+
+                    @Model.SoDienThoai
+
+                </p>
+
+                <p>
+
+                    <i class="bi bi-geo-alt"></i>
+
+                    @Model.DiaChiGiaoHang
+
+                </p>
+
+            </div>
+
+            @if (!string.IsNullOrWhiteSpace(Model.GhiChu))
+            {
+                <div class="myorder-note">
+
+                    <strong>
+
+                        <i class="bi bi-chat-left-text"></i>
+
+                        Ghi chú đơn hàng
+
+                    </strong>
+
+                    <p>@Model.GhiChu</p>
+
+                </div>
+            }
+
+        </section>
+
+
+        <!-- THONG TIN VAN CHUYEN -->
+
+        <section class="myorder-detail-card">
+
+            <h2>
+
+                <i class="bi bi-box-seam"></i>
+
+                Thông tin vận chuyển
+
+            </h2>
+
+            @if (Model.VanChuyen == null)
+            {
+                <div class="myorder-empty-shipping">
+
+                    <i class="bi bi-truck"></i>
+
+                    <p>
+                        Chưa có thông tin vận chuyển.
+                    </p>
+
+                    <small>
+                        Thông tin sẽ được cập nhật
+                        khi đơn hàng được xử lý.
+                    </small>
+
+                </div>
+            }
+            else
+            {
+                <div class="myorder-info-row">
+
+                    <span>Đơn vị vận chuyển</span>
+
+                    <strong>
+
+                        @(Model.VanChuyen.DonViVanChuyen
+                            ?? "Chưa cập nhật")
+
+                    </strong>
+
+                </div>
+
+                <div class="myorder-info-row">
+
+                    <span>Mã vận đơn</span>
+
+                    <div class="myorder-copy-group">
+
+                        <strong>
+
+                            @(Model.VanChuyen.MaVanDon
+                                ?? "Chưa cập nhật")
+
+                        </strong>
+
+                        @if (!string.IsNullOrWhiteSpace(
+                            Model.VanChuyen.MaVanDon))
+                        {
+                            <button type="button"
+                                    class="myorder-copy-btn"
+                                    data-copy="@Model.VanChuyen.MaVanDon"
+                                    title="Sao chép mã vận đơn"
+                                    aria-label="Sao chép mã vận đơn">
+
+                                <i class="bi bi-copy"></i>
+
+                            </button>
+                        }
+
+                    </div>
+
+                </div>
+
+                <div class="myorder-info-row">
+
+                    <span>Trạng thái vận chuyển</span>
+
+                    <strong>
+
+                        @Model.VanChuyen.TrangThai
+
+                    </strong>
+
+                </div>
+
+                <div class="myorder-info-row">
+
+                    <span>Ngày giao hàng</span>
+
+                    <strong>
+
+                        @(Model.VanChuyen.NgayGiaoHang?
+                            .ToString("dd/MM/yyyy HH:mm")
+                            ?? "Chưa cập nhật")
+
+                    </strong>
+
+                </div>
+
+                <div class="myorder-info-row">
+
+                    <span>Ngày nhận hàng</span>
+
+                    <strong>
+
+                        @(Model.VanChuyen.NgayNhanHang?
+                            .ToString("dd/MM/yyyy HH:mm")
+                            ?? "Chưa cập nhật")
+
+                    </strong>
+
+                </div>
+            }
+
+        </section>
+
+    </div>
+
+
+    <!-- =====================================
+         6. SAN PHAM DA MUA
+         ===================================== -->
+
+    <section class="myorder-detail-card">
+
+        <h2>
+
+            <i class="bi bi-bag-check"></i>
+
+            Sản phẩm đã mua
+
+            <span class="myorder-product-count">
+
+                @Model.TongSoLuong sản phẩm
+
+            </span>
+
+        </h2>
+
+        <div class="myorder-table-wrapper">
+
+            <table class="myorder-product-table">
+
+                <thead>
+
+                    <tr>
+
+                        <th>Sản phẩm</th>
+
+                        <th>Đơn giá</th>
+
+                        <th>Số lượng</th>
+
+                        <th>Thành tiền</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    @foreach (var sp in Model.SanPhams)
+                    {
+                        <tr>
+
+                            <td>
+
+                                <div class="myorder-table-product">
+
+                                    <div class="myorders-product-image">
+
+                                        @if (!string.IsNullOrWhiteSpace(
+                                            sp.HinhAnh))
+                                        {
+                                            <img src="@Url.Content(sp.HinhAnh)"
+                                                 alt="@sp.TenSanPham"
+                                                 loading="lazy" />
+                                        }
+                                        else
+                                        {
+                                            <i class="bi bi-image"></i>
+                                        }
+
+                                    </div>
+
+                                    <div>
+
+                                        <a asp-controller="CuaHang"
+                                           asp-action="Details"
+                                           asp-route-id="@sp.MaSanPham"
+                                           class="myorders-product-name">
+
+                                            @sp.TenSanPham
+
+                                        </a>
+
+                                        <small>
+
+                                            Mã SP: @sp.MaSanPham
+
+                                        </small>
+                                        <!-- NUT DANH GIA SAN PHAM -->
+                                        @if (sp.CoTheDanhGia)
+                                        {
+                                            <div class="myorder-review-actions">
+
+                                                <button type="button"
+                                                        class="myorder-review-btn js-order-review"
+                                                        data-product-id="@sp.MaSanPham"
+                                                        data-product-name="@sp.TenSanPham"
+                                                        data-review-id="@sp.MaDanhGia"
+                                                        data-reviewed="@(sp.DaDanhGia ? "true" : "false")"
+                                                        data-rating="@sp.SoSaoDanhGia"
+                                                        data-review-visible="@(sp.TrangThaiDanhGia == false ? "false" : "true")"
+                                                        data-content="@sp.NoiDungDanhGia">
+
+                                                    @if (sp.DaDanhGia)
+                                                    {
+                                                        <i class="bi bi-pencil-square"></i>
+                                                        <span>Xem/Sửa đánh giá</span>
+                                                    }
+                                                    else
+                                                    {
+                                                        <i class="bi bi-star"></i>
+                                                        <span>Đánh giá sản phẩm</span>
+                                                    }
+
+                                                </button>
+
+                                                @if (sp.DaDanhGia &&
+                                                     sp.TrangThaiDanhGia == false)
+                                                {
+                                                    <small class="text-muted">
+                                                        Đánh giá đang bị ẩn
+                                                    </small>
+                                                }
+
+                                            </div>
+                                        }
+
+                                    </div>
+
+                                </div>
+
+                            </td>
+
+                            <td>
+
+                                @if (sp.GiamGia > 0)
+                                {
+                                    <del class="myorder-old-price">
+
+                                        @Tien(sp.DonGia)
+
+                                    </del>
+                                }
+
+                                <strong class="myorder-price">
+
+                                    @Tien(sp.GiaBan)
+
+                                </strong>
+
+                            </td>
+
+                            <td>
+
+                                x @sp.SoLuong
+
+                            </td>
+
+                            <td>
+
+                                <strong class="myorder-price">
+
+                                    @Tien(sp.ThanhTien)
+
+                                </strong>
+
+                            </td>
+
+                        </tr>
+                    }
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+
+    <!-- =====================================
+         7. THANH TOAN VA TONG TIEN
+         ===================================== -->
+
+    <div class="myorder-detail-grid myorder-payment-grid">
+
+        <!-- CHI TIET THANH TOAN -->
+
+        <section class="myorder-detail-card">
+
+            <h2>
+
+                <i class="bi bi-credit-card"></i>
+
+                Chi tiết thanh toán
+
+            </h2>
+
+            <div class="myorder-info-row">
+
+                <span>Phương thức</span>
+
+                @if (Model.PhuongThuc == "PayPal")
+                {
+                    <strong class="myorder-paypal-text">
+
+                        <i class="bi bi-paypal"></i>
+
+                        PayPal
+
+                    </strong>
+                }
+                else if (Model.PhuongThuc == "COD")
+                {
+                    <strong>
+
+                        <i class="bi bi-cash-stack"></i>
+
+                        Thanh toán khi nhận hàng
+
+                    </strong>
+                }
+                else
+                {
+                    <strong>@Model.PhuongThuc</strong>
+                }
+
+            </div>
+
+            <div class="myorder-info-row">
+
+                <span>Trạng thái thanh toán</span>
+
+                <strong class="myorders-payment-status @Model.ThanhToanCss">
+
+                    @Model.TrangThaiThanhToan
+
+                </strong>
+
+            </div>
+
+            <div class="myorder-info-row">
+
+                <span>Mã giao dịch</span>
+
+                <div class="myorder-copy-group">
+
+                    <strong>
+
+                        @(Model.MaGiaoDich
+                            ?? "Chưa có giao dịch")
+
+                    </strong>
+
+                    @if (!string.IsNullOrWhiteSpace(
+                        Model.MaGiaoDich))
+                    {
+                        <button type="button"
+                                class="myorder-copy-btn"
+                                data-copy="@Model.MaGiaoDich"
+                                aria-label="Sao chép mã giao dịch">
+
+                            <i class="bi bi-copy"></i>
+
+                        </button>
+                    }
+
+                </div>
+
+            </div>
+
+            <div class="myorder-info-row">
+
+                <span>Ngày thanh toán</span>
+
+                <strong>
+
+                    @(Model.NgayThanhToan?
+                        .ToString("dd/MM/yyyy HH:mm")
+                        ?? "Chưa thanh toán")
+
+                </strong>
+
+            </div>
+
+
+            <!-- THONG TIN RIENG PAYPAL -->
+            @if (Model.PhuongThuc == "PayPal")
+            {
+                <div class="myorder-paypal-info">
+
+                    <h3>
+
+                        <i class="bi bi-paypal"></i>
+
+                        Thông tin giao dịch PayPal
+
+                    </h3>
+
+                    <div class="myorder-info-row">
+
+                        <span>Số tiền ngoại tệ</span>
+
+                        <strong>
+
+                            @(Model.SoTienNgoaiTe?
+                                .ToString("N2",
+                                    CultureInfo.InvariantCulture)
+                                ?? "Chưa cập nhật")
+
+                            @Model.LoaiTienTe
+
+                        </strong>
+
+                    </div>
+
+                    <div class="myorder-info-row">
+
+                        <span>Tỷ giá áp dụng</span>
+
+                        <strong>
+
+                            @(Model.TyGia.HasValue
+                                ? Tien(Model.TyGia)
+                                : "Chưa cập nhật")
+
+                        </strong>
+
+                    </div>
+
+                </div>
+            }
+
+
+            <!-- THONG BAO THANH TOAN -->
+            @if (Model.DaThanhToan)
+            {
+                <div class="myorder-success-note">
+
+                    <i class="bi bi-check-circle-fill"></i>
+
+                    Đơn hàng đã được thanh toán.
+
+                </div>
+            }
+            else if (Model.PhuongThuc == "COD"
+                     && !Model.DaHuy
+                     && Model.TrangThaiThanhToan
+                         == "Chờ thanh toán")
+            {
+                <div class="myorder-warning-note">
+
+                    <i class="bi bi-info-circle"></i>
+
+                    Bạn sẽ thanh toán khi nhận hàng.
+
+                </div>
+            }
+
+            @if (Model.CoTheThanhToanPayPal)
+            {
+                <div class="myorder-warning-note">
+
+                    <i class="bi bi-clock-history"></i>
+
+                    Đơn hàng chưa hoàn tất thanh toán PayPal.
+
+                </div>
+
+                <form asp-controller="DonHangCuaToi"
+                      asp-action="TiepTucThanhToan"
+                      asp-antiforgery="true"
+                      method="post"
+                      class="myorders-paypal-form">
+
+                    <input type="hidden"
+                           name="id"
+                           value="@Model.MaDonHang" />
+
+                    <button type="submit"
+                            class="myorders-btn-paypal myorder-full-button">
+
+                        <i class="bi bi-paypal"></i>
+
+                        Tiếp tục thanh toán PayPal
+
+                    </button>
+
+                </form>
+            }
+
+        </section>
+
+
+        <!-- TONG TIEN DON HANG -->
+
+        <section class="myorder-detail-card">
+
+            <h2>
+
+                <i class="bi bi-receipt-cutoff"></i>
+
+                Tổng kết đơn hàng
+
+            </h2>
+
+            <div class="myorder-info-row">
+
+                <span>Tổng tiền hàng</span>
+
+                <strong>
+
+                    @Tien(Model.TongTienHang)
+
+                </strong>
+
+            </div>
+
+            <div class="myorder-info-row">
+
+                <span>Phí vận chuyển</span>
+
+                <strong>
+
+                    @Tien(Model.PhiVanChuyen)
+
+                </strong>
+
+            </div>
+
+            <div class="myorder-info-row">
+
+                <span>Giảm giá voucher</span>
+
+                <strong class="myorder-discount">
+
+                    -@Tien(Model.TienGiamGia)
+
+                </strong>
+
+            </div>
+
+
+            <!-- VOUCHER DA SU DUNG -->
+            @if (!string.IsNullOrWhiteSpace(
+                            Model.MaGiamGia))
+            {
+                <div class="myorder-voucher">
+
+                    <i class="bi bi-ticket-perforated"></i>
+
+                    <div>
+
+                        <small>
+                            Voucher đã sử dụng
+                        </small>
+
+                        <strong>
+
+                            @Model.MaGiamGia
+
+                        </strong>
+
+                    </div>
+
+                </div>
+            }
+
+            <div class="myorder-grand-total">
+
+                <span>Tổng thanh toán</span>
+
+                <strong>
+
+                    @Tien(Model.TongThanhToan)
+
+                </strong>
+
+            </div>
+
+            @if (Model.DaThanhToan)
+            {
+                <div class="myorder-info-row">
+
+                    <span>Đã thanh toán</span>
+
+                    <strong class="myorder-price">
+
+                        @Tien(Model.TongThanhToan)
+
+                    </strong>
+
+                </div>
+            }
+
+        </section>
+
+    </div>
+
+
+    <!-- =====================================
+         8. CAC NUT CHUC NANG
+         ===================================== -->
+
+    <div class="myorder-bottom-actions">
+
+        <a asp-controller="DonHangCuaToi"
+           asp-action="Index"
+           class="myorders-btn-outline">
+
+            <i class="bi bi-arrow-left"></i>
+
+            Quay lại danh sách
+
+        </a>
+
+        <button type="button"
+                class="myorders-btn-outline"
+                id="myorderPrintButton">
+
+            <i class="bi bi-printer"></i>
+
+            In đơn hàng
+
+        </button>
+
+        <a asp-controller="CuaHang"
+           asp-action="Index"
+           class="myorders-btn-primary">
+
+            <i class="bi bi-cart-plus"></i>
+
+            Tiếp tục mua sắm
+
+        </a>
+
+    </div>
+
+    <div id="myorderCopyToast"
+         class="myorder-copy-toast"
+         role="status"
+         aria-live="polite">
+
+        <i class="bi bi-check-circle-fill"></i>
+
+        <span id="myorderCopyMessage">
+            Đã sao chép thành công!
+        </span>
+
+    </div>
+    <!-- POPUP DANH GIA SAN PHAM -->
+    @await Html.PartialAsync(
+        "~/Views/Shared/_DanhGiaModal.cshtml"
+    )
+
+</div>

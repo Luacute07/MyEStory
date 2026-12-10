@@ -1,0 +1,140 @@
+﻿@model MyEStory.Models.Entities.DanhMuc
+
+@{
+    ViewData["Title"] = "Thêm danh mục";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<h1 class="admin-page-title">
+    Thêm danh mục
+</h1>
+
+<p class="admin-page-subtitle">
+    Tạo nhóm sản phẩm mới cho cửa hàng
+</p>
+
+<div class="admin-panel admin-form-panel">
+
+    <form asp-action="Create"
+          method="post"
+          enctype="multipart/form-data">
+
+        @Html.AntiForgeryToken()
+
+        <div asp-validation-summary="ModelOnly"
+             class="text-danger"></div>
+
+        <!-- TÊN DANH MỤC -->
+
+        <div class="mb-3">
+
+            <label asp-for="TenDanhMuc" class="form-label">
+                Tên danh mục *
+            </label>
+
+            <input asp-for="TenDanhMuc"
+                   class="form-control"
+                   placeholder="Nhập tên danh mục"
+                   maxlength="100" />
+
+            <span asp-validation-for="TenDanhMuc"
+                  class="text-danger"></span>
+
+        </div>
+
+        <!-- MÔ TẢ -->
+
+        <div class="mb-3">
+
+            <label asp-for="MoTa" class="form-label">
+                Mô tả
+            </label>
+
+            <textarea asp-for="MoTa"
+                      class="form-control"
+                      rows="4"
+                      maxlength="500"
+                      placeholder="Nhập mô tả danh mục"></textarea>
+
+            <span asp-validation-for="MoTa"
+                  class="text-danger"></span>
+
+        </div>
+
+        <!-- HÌNH ẢNH -->
+
+        <div class="mb-3">
+
+            <label class="form-label">
+                Hình ảnh danh mục
+            </label>
+
+            <div class="admin-upload-box">
+
+                <img id="categoryPreview"
+                     class="admin-preview-image"
+                     alt="Ảnh xem trước"
+                     hidden />
+
+                <input type="file"
+                       name="fileAnh"
+                       id="categoryImage"
+                       class="form-control"
+                       accept=".jpg,.jpeg,.png,.webp" />
+
+                <small class="text-muted">
+                    JPG, JPEG, PNG, WEBP. Tối đa 5MB.
+                </small>
+
+                @Html.ValidationMessage(
+                    "fileAnh",
+                    null,
+                    new { @class = "text-danger" })
+
+            </div>
+
+        </div>
+
+        <!-- TRẠNG THÁI -->
+
+        <div class="form-check form-switch mb-4">
+
+            <input asp-for="TrangThai"
+                   class="form-check-input" />
+
+            <label asp-for="TrangThai"
+                   class="form-check-label">
+                Hoạt động
+            </label>
+
+        </div>
+
+        <!-- NÚT THAO TÁC -->
+
+        <div class="admin-form-actions">
+
+            <a asp-action="Index"
+               class="btn btn-outline-secondary">
+
+                <i class="bi bi-arrow-left"></i>
+                Quay lại
+
+            </a>
+
+            <button type="submit"
+                    class="admin-btn-primary">
+
+                <i class="bi bi-floppy"></i>
+                Lưu danh mục
+
+            </button>
+
+        </div>
+
+    </form>
+
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

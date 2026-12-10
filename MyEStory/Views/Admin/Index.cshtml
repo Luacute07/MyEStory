@@ -1,0 +1,193 @@
+﻿@{
+    ViewData["Title"] = "Tổng quan";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<!-- TIEU DE -->
+
+<h1 class="admin-page-title">
+    Tổng quan cửa hàng
+</h1>
+
+<p class="admin-page-subtitle">
+    Xin chào, @User.Identity?.Name!
+    Chào mừng bạn đến với hệ thống quản trị MYEStore.
+</p>
+
+<!-- CAC THE THONG KE -->
+
+<div class="admin-stat-grid">
+
+    <!-- SAN PHAM -->
+    <div class="admin-stat-card">
+
+        <div class="admin-stat-icon admin-icon-green">
+            <i class="bi bi-box-seam"></i>
+        </div>
+
+        <div>
+            <p>Tổng sản phẩm</p>
+            <h3>0</h3>
+        </div>
+
+    </div>
+
+    <!-- DON HANG -->
+    <div class="admin-stat-card">
+
+        <div class="admin-stat-icon admin-icon-blue">
+            <i class="bi bi-cart-check"></i>
+        </div>
+
+        <div>
+            <p>Tổng đơn hàng</p>
+            <h3>0</h3>
+        </div>
+
+    </div>
+
+    <!-- KHACH HANG -->
+    <div class="admin-stat-card">
+
+        <div class="admin-stat-icon admin-icon-purple">
+            <i class="bi bi-people"></i>
+        </div>
+
+        <div>
+            <p>Khách hàng</p>
+            <h3>0</h3>
+        </div>
+
+    </div>
+
+    <!-- DOANH THU -->
+    <div class="admin-stat-card">
+
+        <div class="admin-stat-icon admin-icon-orange">
+            <i class="bi bi-wallet2"></i>
+        </div>
+
+        <div>
+            <p>Tổng doanh thu</p>
+            <h3>0 đ</h3>
+        </div>
+
+    </div>
+
+</div>
+
+<!-- TRUY CAP NHANH -->
+
+<div class="admin-panel">
+
+    <h4>
+        <i class="bi bi-lightning-charge"></i>
+        Truy cập nhanh
+    </h4>
+
+    <div class="admin-quick-grid">
+
+        <a asp-controller="DanhMuc"
+           asp-action="Index"
+           class="admin-quick-link">
+
+            <i class="bi bi-tags"></i>
+            Quản lý danh mục
+
+        </a>
+
+        <a asp-controller="SanPham"
+           asp-action="Create"
+           class="admin-quick-link">
+
+            <i class="bi bi-plus-circle"></i>
+            Thêm sản phẩm
+
+        </a>
+
+        <a asp-controller="DonHang"
+           asp-action="Index"
+           class="admin-quick-link">
+
+            <i class="bi bi-cart-check"></i>
+            Quản lý đơn hàng
+
+        </a>
+
+        <a asp-controller="KhachHang"
+           asp-action="Index"
+           class="admin-quick-link">
+
+            <i class="bi bi-people"></i>
+            Quản lý khách hàng
+
+        </a>
+
+        <a asp-controller="KhuyenMai"
+           asp-action="Index"
+           class="admin-quick-link">
+
+            <i class="bi bi-ticket-perforated"></i>
+            Quản lý khuyến mãi
+
+        </a>
+
+        <a asp-controller="ThongKe"
+           asp-action="Index"
+           class="admin-quick-link">
+
+            <i class="bi bi-bar-chart"></i>
+            Thống kê doanh thu
+
+        </a>
+
+    </div>
+
+</div>
+
+<!-- DON HANG GAN DAY -->
+
+<div class="admin-panel">
+
+    <h4>
+        <i class="bi bi-clock-history"></i>
+        Đơn hàng gần đây
+    </h4>
+
+    <div class="table-responsive">
+
+        <table class="table table-hover align-middle">
+
+            <thead class="table-light">
+
+                <tr>
+                    <th>Mã đơn hàng</th>
+                    <th>Khách hàng</th>
+                    <th>Ngày đặt</th>
+                    <th>Tổng tiền</th>
+                    <th>Trạng thái</th>
+                    <th>Thao tác</th>
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                <tr>
+
+                    <td colspan="6"
+                        class="text-center text-muted py-4">
+
+                        Chưa tải dữ liệu đơn hàng.
+
+                    </td>
+
+                </tr>
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>

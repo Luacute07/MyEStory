@@ -1,0 +1,211 @@
+﻿@using System.Linq
+@model MyEStory.Models.Entities.NhaCungCap
+
+@{
+    ViewData["Title"] = "Chi tiết nhà cung cấp";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+
+    int stt = 1;
+}
+
+<div class="admin-page-heading">
+
+    <div>
+
+        <h1 class="admin-page-title">
+            Chi tiết nhà cung cấp
+        </h1>
+
+        <p class="admin-page-subtitle">
+            Thông tin đối tác và sản phẩm liên kết
+        </p>
+
+    </div>
+
+    <a asp-action="Index"
+       class="btn btn-outline-secondary">
+
+        <i class="bi bi-arrow-left"></i>
+        Quay lại
+
+    </a>
+
+</div>
+
+<div class="row g-4">
+
+    <!-- THÔNG TIN NHÀ CUNG CẤP -->
+
+    <div class="col-lg-5">
+
+        <div class="ncc-card">
+
+            <div class="ncc-profile-icon">
+                <i class="bi bi-truck"></i>
+            </div>
+
+            <h4 class="text-center">
+                @Model.TenNhaCungCap
+            </h4>
+
+            <div class="text-center mb-4">
+
+                @if (Model.TrangThai)
+                {
+                    <span class="ncc-status-active">
+                        Đang hoạt động
+                    </span>
+                }
+                else
+                {
+                    <span class="ncc-status-inactive">
+                        Ngừng hoạt động
+                    </span>
+                }
+
+            </div>
+
+            <table class="table ncc-detail-table">
+
+                <tr>
+                    <th>Mã nhà cung cấp</th>
+                    <td>@Model.MaNhaCungCap</td>
+                </tr>
+
+                <tr>
+                    <th>Email</th>
+                    <td>@(Model.Email ?? "Chưa cập nhật")</td>
+                </tr>
+
+                <tr>
+                    <th>Số điện thoại</th>
+                    <td>
+                        @(Model.SoDienThoai ?? "Chưa cập nhật")
+                    </td>
+                </tr>
+
+                <tr>
+                    <th>Địa chỉ</th>
+                    <td>@(Model.DiaChi ?? "Chưa cập nhật")</td>
+                </tr>
+
+                <tr>
+                    <th>Tổng sản phẩm</th>
+                    <td>@Model.SanPhams.Count</td>
+                </tr>
+
+            </table>
+
+            <a asp-action="Edit"
+               asp-route-id="@Model.MaNhaCungCap"
+               class="admin-btn-primary">
+
+                <i class="bi bi-pencil-square"></i>
+                Chỉnh sửa thông tin
+
+            </a>
+
+        </div>
+
+    </div>
+
+    <!-- DANH SÁCH SẢN PHẨM -->
+
+    <div class="col-lg-7">
+
+        <div class="ncc-card">
+
+            <h5 class="ncc-card-title">
+
+                <i class="bi bi-box-seam"></i>
+                Sản phẩm của nhà cung cấp
+
+                (@Model.SanPhams.Count)
+
+            </h5>
+
+            <div class="table-responsive">
+
+                <table class="table ncc-table align-middle">
+
+                    <thead>
+                        <tr>
+                            <th>STT</th>
+                            <th>Hình ảnh</th>
+                            <th>Tên sản phẩm</th>
+                            <th>Đơn giá</th>
+                            <th>Chi tiết</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        @if (!Model.SanPhams.Any())
+                        {
+                            <tr>
+                                <td colspan="5"
+                                    class="text-center text-muted py-4">
+
+                                    Chưa có sản phẩm liên kết.
+
+                                </td>
+                            </tr>
+                        }
+                        else
+                        {
+                            @foreach (var sp in Model.SanPhams)
+                            {
+                                <tr>
+
+                                    <td>@(stt++)</td>
+
+                                    <td>
+
+                                        @if (!string.IsNullOrEmpty(sp.HinhAnh))
+                                        {
+                                            <img src="@Url.Content(sp.HinhAnh)"
+                                                 class="ncc-product-image"
+                                                 alt="@sp.TenSanPham" />
+                                        }
+                                        else
+                                        {
+                                            <i class="bi bi-image fs-3 text-muted"></i>
+                                        }
+
+                                    </td>
+
+                                    <td>@sp.TenSanPham</td>
+
+                                    <td>
+                                        @sp.DonGia.ToString("N0") đ
+                                    </td>
+
+                                    <td>
+
+                                        <a asp-controller="SanPham"
+                                           asp-action="Details"
+                                           asp-route-id="@sp.MaSanPham"
+                                           class="ncc-action ncc-blue"
+                                           title="Xem sản phẩm">
+
+                                            <i class="bi bi-eye"></i>
+
+                                        </a>
+
+                                    </td>
+
+                                </tr>
+                            }
+                        }
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>

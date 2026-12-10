@@ -1,0 +1,319 @@
+﻿@model MyEStory.Models.ViewModels.TonKhoViewModel
+
+@{
+    ViewData["Title"] = "Chi tiết tồn kho";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="admin-page-heading">
+
+    <div>
+
+        <h1 class="admin-page-title">
+            Chi tiết tồn kho
+        </h1>
+
+        <p class="admin-page-subtitle">
+            Thông tin hàng hóa và tình trạng tồn kho
+        </p>
+
+    </div>
+
+    <a asp-action="Index"
+       class="btn btn-outline-secondary">
+
+        <i class="bi bi-arrow-left"></i>
+        Quay lại
+
+    </a>
+
+</div>
+
+<div class="row g-4">
+
+    <!-- HINH ANH SAN PHAM -->
+
+    <div class="col-lg-4">
+
+        <div class="tk-card">
+
+            @if (!string.IsNullOrEmpty(Model.HinhAnh))
+            {
+                <img src="@Url.Content(Model.HinhAnh)"
+                     alt="@Model.TenSanPham"
+                     class="tk-detail-image" />
+            }
+            else
+            {
+                <div class="tk-detail-no-image">
+
+                    <i class="bi bi-image"></i>
+
+                </div>
+            }
+
+            <h4 class="mt-3">
+
+                @Model.TenSanPham
+
+            </h4>
+
+            <p class="text-muted">
+
+                Mã sản phẩm: SP#@Model.MaSanPham
+
+            </p>
+
+            <span class="tk-status @Model.MauTrangThai">
+
+                @Model.TrangThaiTonKho
+
+            </span>
+
+            <hr />
+
+            <a asp-controller="SanPham"
+               asp-action="Details"
+               asp-route-id="@Model.MaSanPham"
+               class="btn btn-outline-success w-100">
+
+                <i class="bi bi-eye"></i>
+                Xem chi tiết sản phẩm
+
+            </a>
+
+        </div>
+
+    </div>
+
+    <!-- THONG TIN TON KHO -->
+
+    <div class="col-lg-8">
+
+        <div class="tk-card">
+
+            <h5 class="tk-card-title">
+
+                <i class="bi bi-boxes"></i>
+                Thông tin tồn kho
+
+            </h5>
+
+            <div class="row g-3 mb-4">
+
+                <div class="col-md-6">
+
+                    <div class="tk-detail-stat">
+
+                        <span>Số lượng tồn kho</span>
+
+                        <h2 class="text-success">
+
+                            @Model.SoLuongTon
+
+                        </h2>
+
+                    </div>
+
+                </div>
+
+                <div class="col-md-6">
+
+                    <div class="tk-detail-stat">
+
+                        <span>Giá trị tồn theo giá niêm yết</span>
+
+                        <h2>
+
+                            @Model.GiaTriTonKho.ToString("N0") đ
+
+                        </h2>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <table class="table tk-detail-table">
+
+                <tr>
+
+                    <th>Mã tồn kho</th>
+
+                    <td>
+                        @(Model.MaTonKho?.ToString() ?? "Chưa tạo")
+                    </td>
+
+                </tr>
+
+                <tr>
+
+                    <th>Mã sản phẩm</th>
+
+                    <td>@Model.MaSanPham</td>
+
+                </tr>
+
+                <tr>
+
+                    <th>Tên sản phẩm</th>
+
+                    <td>@Model.TenSanPham</td>
+
+                </tr>
+
+                <tr>
+
+                    <th>Danh mục</th>
+
+                    <td>@Model.TenDanhMuc</td>
+
+                </tr>
+
+                <tr>
+
+                    <th>Đơn giá</th>
+
+                    <td>@Model.DonGia.ToString("N0") đ</td>
+
+                </tr>
+
+                <tr>
+
+                    <th>Giá khuyến mãi</th>
+
+                    <td>
+
+                        @if (Model.GiaKhuyenMai.HasValue)
+                        {
+                            <span class="text-danger">
+
+                                @Model.GiaKhuyenMai.Value.ToString("N0") đ
+
+                            </span>
+                        }
+                        else
+                        {
+                            <span>Không có</span>
+                        }
+
+                    </td>
+
+                </tr>
+
+                <tr>
+
+                    <th>Trạng thái tồn kho</th>
+
+                    <td>
+
+                        <span class="tk-status @Model.MauTrangThai">
+
+                            @Model.TrangThaiTonKho
+
+                        </span>
+
+                    </td>
+
+                </tr>
+
+                <tr>
+
+                    <th>Trạng thái kinh doanh</th>
+
+                    <td>
+
+                        @if (Model.TrangThaiSanPham)
+                        {
+                            <span class="text-success">
+                                Đang kinh doanh
+                            </span>
+                        }
+                        else
+                        {
+                            <span class="text-danger">
+                                Ngừng kinh doanh
+                            </span>
+                        }
+
+                    </td>
+
+                </tr>
+
+                <tr>
+
+                    <th>Cập nhật gần nhất</th>
+
+                    <td>
+
+                        @(Model.NgayCapNhat?.ToString("dd/MM/yyyy HH:mm:ss")
+                            ?? "Chưa cập nhật")
+
+                    </td>
+
+                </tr>
+
+            </table>
+
+            @if (Model.SoLuongTon == 0)
+            {
+                <div class="alert alert-danger">
+
+                    <i class="bi bi-x-circle"></i>
+
+                    Sản phẩm đã hết hàng.
+                    Vui lòng nhập thêm hàng.
+
+                </div>
+            }
+            else if (Model.SoLuongTon <= 10)
+            {
+                <div class="alert alert-warning">
+
+                    <i class="bi bi-exclamation-triangle"></i>
+
+                    Sản phẩm sắp hết hàng.
+                    Cần xem xét bổ sung tồn kho.
+
+                </div>
+            }
+            else
+            {
+                <div class="alert alert-success">
+
+                    <i class="bi bi-check-circle"></i>
+
+                    Sản phẩm đang có đủ hàng theo
+                    ngưỡng cảnh báo hiện tại.
+
+                </div>
+            }
+
+            <div class="tk-form-footer">
+
+                <a asp-action="Edit"
+                   asp-route-id="@Model.MaSanPham"
+                   class="btn btn-outline-primary">
+
+                    <i class="bi bi-pencil-square"></i>
+                    Điều chỉnh tồn kho
+
+                </a>
+
+                <a asp-action="NhapHang"
+                   asp-route-id="@Model.MaSanPham"
+                   class="admin-btn-primary">
+
+                    <i class="bi bi-plus-circle"></i>
+                    Nhập thêm hàng
+
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>

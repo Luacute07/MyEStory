@@ -1,0 +1,55 @@
+﻿@model MyEStory.Models.ViewModels.HomeProductViewModel
+
+<div class="store-product-rating">
+
+    @if (Model.TongDanhGia > 0)
+    {
+        <span class="store-product-rating-stars"
+              aria-label="@Model.DiemTrungBinh.ToString("0.0") trên 5 sao">
+
+            @for (int i = 1; i <= 5; i++)
+            {
+                if (Model.DiemTrungBinh >= i)
+                {
+                    <i class="bi bi-star-fill"></i>
+                }
+                else if (Model.DiemTrungBinh >= i - 0.5)
+                {
+                    <i class="bi bi-star-half"></i>
+                }
+                else
+                {
+                    <i class="bi bi-star"></i>
+                }
+            }
+
+        </span>
+
+        <span class="store-product-rating-score">
+
+            @Model.DiemTrungBinh.ToString("0.0")
+
+        </span>
+
+        <span class="store-product-rating-count">
+
+            (@Model.TongDanhGia)
+
+        </span>
+    }
+    else
+    {
+        <span class="store-product-rating-empty">
+
+            <i class="bi bi-star"></i>
+            <i class="bi bi-star"></i>
+            <i class="bi bi-star"></i>
+            <i class="bi bi-star"></i>
+            <i class="bi bi-star"></i>
+
+            Chưa đánh giá
+
+        </span>
+    }
+
+</div>

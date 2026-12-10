@@ -1,0 +1,398 @@
+﻿@model MyEStory.Models.ViewModels.DanhGiaViewModel
+
+@{
+    var danhGiaCuaToi = Model.DanhGiaCuaToi;
+
+    var soSaoHienTai = danhGiaCuaToi?.SoSao ?? 5;
+
+    var noiDungHienTai = danhGiaCuaToi?.NoiDung ?? "";
+
+    var laKhachHang = User.IsInRole("KhachHang");
+
+    var daDangNhap =
+        User.Identity?.IsAuthenticated == true;
+
+    var thongKeSao = new[]
+    {
+        new { Sao = 5, SoLuong = Model.Tong5Sao,
+              TyLe = Model.TyLe5Sao },
+
+        new { Sao = 4, SoLuong = Model.Tong4Sao,
+              TyLe = Model.TyLe4Sao },
+
+        new { Sao = 3, SoLuong = Model.Tong3Sao,
+              TyLe = Model.TyLe3Sao },
+
+        new { Sao = 2, SoLuong = Model.Tong2Sao,
+              TyLe = Model.TyLe2Sao },
+
+        new { Sao = 1, SoLuong = Model.Tong1Sao,
+              TyLe = Model.TyLe1Sao }
+    };
+}
+
+<section class="review-section"
+         data-review-section
+         data-product-id="@Model.MaSanPham"
+         data-list-url="@Url.Action("DanhSach", "DanhGia")"
+         data-add-url="@Url.Action("Them", "DanhGia")"
+         data-update-url="@Url.Action("CapNhat", "DanhGia")"
+         data-delete-url="@Url.Action("Xoa", "DanhGia")">
+
+    <div class="review-token" hidden>
+        @Html.AntiForgeryToken()
+    </div>
+
+    <!-- TIEU DE -->
+
+    <div class="review-heading">
+
+        <h2>
+            <i class="bi bi-chat-square-text"></i>
+            Đánh giá sản phẩm
+        </h2>
+
+        <span>
+            @Model.TongDanhGia đánh giá
+        </span>
+
+    </div>
+
+
+    <!-- THONG KE DANH GIA -->
+
+    <div class="review-summary">
+
+        <div class="review-score">
+
+            <div class="review-score-number">
+                @Model.DiemTrungBinh.ToString("0.0")
+                <small>/5</small>
+            </div>
+
+            <div class="review-stars">
+
+                @for (int i = 1; i <= 5; i++)
+                {
+                    if (Model.DiemTrungBinh >= i)
+                    {
+                        <i class="bi bi-star-fill"></i>
+                    }
+                    else if (Model.DiemTrungBinh >= i - 0.5)
+                    {
+                        <i class="bi bi-star-half"></i>
+                    }
+                    else
+                    {
+                        <i class="bi bi-star"></i>
+                    }
+                }
+
+            </div>
+
+            <div class="review-total">
+                @Model.TongDanhGia đánh giá
+            </div>
+
+        </div>
+
+        <div class="review-distribution">
+
+            @foreach (var item in thongKeSao)
+            {
+                var tyLe = item.TyLe.ToString(
+                    System.Globalization.CultureInfo
+                        .InvariantCulture
+                );
+
+                <div class="review-bar-row">
+
+                    <span>
+                        @item.Sao
+                        <i class="bi bi-star-fill"></i>
+                    </span>
+
+                    <div class="review-bar-track">
+
+                        <div class="review-bar-fill"
+                             style="width: @(tyLe)%">
+                        </div>
+
+                    </div>
+
+                    <span class="review-bar-count">
+                        @item.SoLuong
+                    </span>
+
+                </div>
+            }
+
+        </div>
+
+    </div>
+
+
+    <!-- THONG BAO AJAX -->
+
+    <div class="review-message"
+         data-review-message
+         role="status"
+         aria-live="polite"
+         hidden>
+    </div>
+
+
+    <!-- HUONG DAN DANH GIA SAN PHAM -->
+
+    <div class="review-order-notice">
+
+        <div class="review-order-notice-icon">
+
+            <i class="bi bi-chat-square-heart"></i>
+
+        </div>
+
+        <div class="review-order-notice-content">
+
+            <strong>
+                Chia sẻ trải nghiệm mua hàng
+            </strong>
+
+            <p>
+                Khách hàng đã mua và nhận hàng thành công
+                có thể đánh giá sản phẩm trong mục
+                Đơn hàng của tôi.
+            </p>
+
+            @if (User.Identity?.IsAuthenticated == true
+                 && User.IsInRole("KhachHang"))
+            {
+                <a asp-controller="DonHangCuaToi"
+                   asp-action="Index"
+                   asp-route-maTrangThai="5"
+                   class="review-order-link">
+
+                    <i class="bi bi-bag-check"></i>
+
+                    Đến đơn hàng của tôi
+
+                    <i class="bi bi-arrow-right"></i>
+
+                </a>
+            }
+
+        </div>
+
+    </div>
+<!-- BO LOC DANH GIA -->
+
+<div class="review-filter">
+
+    <div class="review-filter-stars">
+
+        <button type="button"
+                data-review-filter=""
+                class="review-filter-btn @(
+                Model.LocSoSao == null
+                ? "active" : "")">
+
+            Tất cả (@Model.TongDanhGia)
+
+        </button>
+
+        @foreach (var item in thongKeSao)
+        {
+            <button type="button"
+                    data-review-filter="@item.Sao"
+                    class="review-filter-btn @(
+                    Model.LocSoSao == item.Sao
+                    ? "active" : "")">
+
+                @item.Sao sao (@item.SoLuong)
+
+            </button>
+        }
+
+    </div>
+
+    <select class="review-sort"
+            data-review-sort>
+
+        <option value="moi-nhat"
+                selected="@(Model.SapXep == "moi-nhat")">
+            Mới nhất
+        </option>
+
+        <option value="cu-nhat"
+                selected="@(Model.SapXep == "cu-nhat")">
+            Cũ nhất
+        </option>
+
+        <option value="sao-cao"
+                selected="@(Model.SapXep == "sao-cao")">
+            Sao cao nhất
+        </option>
+
+        <option value="sao-thap"
+                selected="@(Model.SapXep == "sao-thap")">
+            Sao thấp nhất
+        </option>
+
+    </select>
+
+</div>
+
+
+<!-- DANH SACH BINH LUAN -->
+
+<div class="review-list">
+
+    @if (Model.DanhGias.Count == 0)
+    {
+        <div class="review-empty">
+
+            <i class="bi bi-chat-square-dots"></i>
+
+            <h4>Chưa có đánh giá</h4>
+
+            <p>
+                Chưa có đánh giá phù hợp với bộ lọc.
+            </p>
+
+        </div>
+    }
+    else
+    {
+        @foreach (var item in Model.DanhGias)
+        {
+            <article class="review-item">
+
+                <div class="review-avatar">
+
+                    @if (!string.IsNullOrWhiteSpace(
+                        item.AnhDaiDien))
+                    {
+                        <img src="@Url.Content(
+                             item.AnhDaiDien)"
+                             alt="Ảnh đại diện"
+                             loading="lazy" />
+                    }
+                    else
+                    {
+                        <i class="bi bi-person-circle"></i>
+                    }
+
+                </div>
+
+                <div class="review-item-content">
+
+                    <div class="review-user-name">
+
+                        @item.HoTen
+
+                        @if (item.LaDanhGiaCuaToi)
+                        {
+                            <span class="review-own">
+                                Bạn
+                            </span>
+                        }
+
+                    </div>
+
+                    <div class="review-stars">
+
+                        @for (int i = 1; i <= 5; i++)
+                        {
+                            <i class="bi @(
+                               i <= item.SoSao
+                               ? "bi-star-fill"
+                               : "bi-star")">
+                    </i>
+                }
+
+            </div>
+
+            @if (item.DaMuaHang)
+            {
+                <div class="review-verified">
+
+                    <i class="bi bi-check-circle-fill">
+                    </i>
+
+                    Đã mua hàng
+
+                </div>
+            }
+
+            <div class="review-date">
+
+                @item.NgayDanhGia.ToString(
+                    "dd/MM/yyyy HH:mm")
+
+            </div>
+
+            @if (item.CoNoiDung)
+            {
+                <div class="review-comment">
+                    @item.NoiDung
+                </div>
+            }
+
+        </div>
+
+    </article>
+}
+        }
+
+</div>
+
+
+<!-- PHAN TRANG -->
+@if (Model.TongSoTrang > 1)
+{
+    <div class="review-pagination">
+
+        @if (Model.TrangHienTai > 1)
+        {
+            <button type="button"
+                    data-review-page="@(
+                    Model.TrangHienTai - 1)">
+
+                <i class="bi bi-chevron-left"></i>
+
+            </button>
+        }
+
+        @for (
+            int i = Math.Max(1, Model.TrangHienTai - 2);
+            i <= Math.Min(
+                Model.TongSoTrang,
+                Model.TrangHienTai + 2);
+            i++)
+        {
+            <button type="button"
+                    data-review-page="@i"
+                    class="@(
+                    i == Model.TrangHienTai
+                    ? "active" : "")">
+
+        @i
+
+    </button>
+}
+
+@if (Model.TrangHienTai < Model.TongSoTrang)
+{
+    <button type="button"
+            data-review-page="@(
+            Model.TrangHienTai + 1)">
+
+        <i class="bi bi-chevron-right"></i>
+
+    </button>
+}
+
+</div>
+    }
+
+</section>

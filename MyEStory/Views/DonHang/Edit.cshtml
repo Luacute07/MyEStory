@@ -1,0 +1,463 @@
+﻿@model MyEStory.Models.ViewModels.CapNhatDonHangViewModel
+
+@{
+    ViewData["Title"] = "Cập nhật đơn hàng";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+
+    var donHang = Model.ThongTin;
+
+    var trangThaiTamKhoa = new[]
+    {
+        "Đã hủy"
+    };
+}
+
+<div class="dh-page">
+
+    <!-- TIEU DE -->
+
+    <div class="dh-heading">
+
+        <div>
+
+            <h1>Cập nhật đơn hàng DH#@Model.MaDonHang</h1>
+
+            <p>Thay đổi thông tin và tiến trình xử lý đơn hàng</p>
+
+        </div>
+
+        <a asp-action="Details"
+           asp-route-id="@Model.MaDonHang"
+           class="btn btn-outline-secondary">
+
+            <i class="bi bi-arrow-left"></i>
+            Quay lại
+
+        </a>
+
+    </div>
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger">
+
+            <i class="bi bi-exclamation-circle me-2"></i>
+
+            @TempData["Error"]
+
+        </div>
+    }
+
+    <form asp-action="Edit"
+          asp-route-id="@Model.MaDonHang"
+          method="post"
+          id="dhEditForm">
+
+        <input type="hidden" asp-for="MaDonHang" />
+
+        <input type="hidden" asp-for="MaTrangThaiHienTai" />
+
+        <div asp-validation-summary="ModelOnly"
+             class="text-danger mb-3">
+        </div>
+
+        <div class="row g-4">
+
+            <!-- COT TRAI -->
+
+            <div class="col-lg-8">
+
+                <!-- TRANG THAI -->
+
+                <div class="dh-card mb-4">
+
+                    <div class="dh-card-header">
+
+                        <h5>
+                            <i class="bi bi-clipboard-check"></i>
+                            Cập nhật trạng thái đơn hàng
+                        </h5>
+
+                    </div>
+
+                    <div class="dh-card-body">
+
+                        <div class="mb-4">
+
+                            <label class="form-label">
+                                Trạng thái hiện tại
+                            </label>
+
+                            <div class="dh-current-status">
+
+                                <i class="bi bi-info-circle"></i>
+
+                                @Model.TenTrangThaiHienTai
+
+                            </div>
+
+                        </div>
+
+                        <div class="mb-3">
+
+                            <label asp-for="MaTrangThaiMoi"
+                                   class="form-label">
+                            </label>
+
+                            <select asp-for="MaTrangThaiMoi"
+                                    class="form-select"
+                                    id="dhTrangThaiMoi">
+
+                                @foreach (var item in Model.DanhSachTrangThai)
+                                {
+                                    bool tamKhoa =
+                                        Array.Exists(
+                                            trangThaiTamKhoa,
+                                            x => x == item.Text)
+
+                                        && item.Value !=
+                                            Model.MaTrangThaiHienTai.ToString();
+
+                                    <option value="@item.Value"
+                                            disabled="@tamKhoa">
+
+                                        @item.Text@(tamKhoa ? " (Chưa kích hoạt)" : "")
+
+                                    </option>
+                                }
+
+                            </select>
+
+                            <span asp-validation-for="MaTrangThaiMoi"
+                                  class="text-danger">
+                            </span>
+
+                        </div>
+
+                        <!-- XEM TRUOC -->
+
+                        <div class="dh-transition-preview mb-4">
+
+                            <small>Thay đổi trạng thái</small>
+
+                            <div class="dh-transition-content">
+
+                                <span>
+                                    @Model.TenTrangThaiHienTai
+                                </span>
+
+                                <i class="bi bi-arrow-right"></i>
+
+                                <strong id="dhTrangThaiPreview">
+                                    @Model.TenTrangThaiHienTai
+                                </strong>
+
+                            </div>
+
+                        </div>
+
+                        <div class="alert alert-info">
+
+                            <i class="bi bi-info-circle me-2"></i>
+
+                            Đơn COD có thể giao trước khi thu tiền.
+                            Đơn PayPal phải được thanh toán trước khi giao.
+                            Chỉ hoàn thành đơn hàng khi đã thanh toán đầy đủ.
+                            Chức năng hủy đơn đang tạm khóa.
+
+                        </div>
+
+                        <!-- GHI CHU -->
+
+                        <div class="mb-3">
+
+                            <label asp-for="GhiChu"
+                                   class="form-label">
+                            </label>
+
+                            <textarea asp-for="GhiChu"
+                                      id="dhGhiChu"
+                                      class="form-control"
+                                      rows="5"
+                                      maxlength="500"
+                                      placeholder="Nhập ghi chú xử lý đơn hàng...">
+                            </textarea>
+
+                            <div class="d-flex justify-content-between">
+
+                                <span asp-validation-for="GhiChu"
+                                      class="text-danger">
+                                </span>
+
+                                <small id="dhGhiChuCount"
+                                       class="text-muted">
+
+                                    @(Model.GhiChu?.Length ?? 0)/500
+
+                                </small>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <!-- VAN CHUYEN -->
+
+                <div class="dh-card mb-4">
+
+                    <div class="dh-card-header">
+
+                        <h5>
+                            <i class="bi bi-truck"></i>
+                            Thông tin vận chuyển
+                        </h5>
+
+                    </div>
+
+                    <div class="dh-card-body">
+
+                        @if (Model.VanChuyen.MaVanChuyen.HasValue)
+                        {
+                            <div class="row g-3">
+
+                                <div class="col-md-6">
+
+                                    <label asp-for="VanChuyen.DonViVanChuyen"
+                                           class="form-label">
+                                    </label>
+
+                                    <input asp-for="VanChuyen.DonViVanChuyen"
+                                           class="form-control"
+                                           maxlength="100"
+                                           placeholder="Tên đơn vị vận chuyển" />
+
+                                    <span asp-validation-for="VanChuyen.DonViVanChuyen"
+                                          class="text-danger">
+                                    </span>
+
+                                </div>
+
+                                <div class="col-md-6">
+
+                                    <label asp-for="VanChuyen.MaVanDon"
+                                           class="form-label">
+                                    </label>
+
+                                    <input asp-for="VanChuyen.MaVanDon"
+                                           class="form-control"
+                                           maxlength="100"
+                                           placeholder="Nhập mã vận đơn" />
+
+                                    <span asp-validation-for="VanChuyen.MaVanDon"
+                                          class="text-danger">
+                                    </span>
+
+                                </div>
+
+                                <div class="col-md-6">
+
+                                    <label class="form-label">
+                                        Ngày giao hàng
+                                    </label>
+
+                                    <input type="text"
+                                           class="form-control"
+                                           value="@(Model.VanChuyen.NgayGiaoHang?.ToString("dd/MM/yyyy HH:mm") ?? "Chưa có")"
+                                           readonly />
+
+                                </div>
+
+                                <div class="col-md-6">
+
+                                    <label class="form-label">
+                                        Ngày nhận hàng
+                                    </label>
+
+                                    <input type="text"
+                                           class="form-control"
+                                           value="@(Model.VanChuyen.NgayNhanHang?.ToString("dd/MM/yyyy HH:mm") ?? "Chưa có")"
+                                           readonly />
+
+                                </div>
+
+                                <div class="col-12">
+
+                                    <label class="form-label">
+                                        Trạng thái vận chuyển
+                                    </label>
+
+                                    <input type="text"
+                                           class="form-control"
+                                           value="@Model.VanChuyen.TrangThai"
+                                           readonly />
+
+                                </div>
+
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="dh-empty dh-empty-small">
+
+                                <i class="bi bi-truck"></i>
+
+                                <h6>Chưa có vận đơn</h6>
+
+                                <p>
+                                    Thông tin vận chuyển sẽ được tạo
+                                    khi tích hợp quy trình giao hàng.
+                                </p>
+
+                            </div>
+                        }
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- COT PHAI -->
+
+            <div class="col-lg-4">
+
+                <div class="dh-card mb-4">
+
+                    <div class="dh-card-header">
+
+                        <h5>
+                            <i class="bi bi-receipt"></i>
+                            Thông tin đơn hàng
+                        </h5>
+
+                    </div>
+
+                    <div class="dh-card-body">
+
+                        <div class="dh-info-row">
+
+                            <span>Mã đơn hàng</span>
+
+                            <strong>DH#@Model.MaDonHang</strong>
+
+                        </div>
+
+                        <div class="dh-info-row">
+
+                            <span>Khách hàng</span>
+
+                            <strong>@donHang.HoTen</strong>
+
+                        </div>
+
+                        <div class="dh-info-row">
+
+                            <span>Ngày đặt</span>
+
+                            <strong>
+                                @donHang.NgayDat.ToString("dd/MM/yyyy HH:mm")
+                            </strong>
+
+                        </div>
+
+                        <div class="dh-info-row">
+
+                            <span>Số lượng</span>
+
+                            <strong>@donHang.TongSoLuong</strong>
+
+                        </div>
+
+                        <div class="dh-info-row">
+
+                            <span>Thanh toán</span>
+
+                            <strong>
+                                @(donHang.PhuongThucThanhToan ?? "Chưa có")
+                            </strong>
+
+                        </div>
+
+                        <div class="dh-total">
+
+                            <span>Tổng tiền</span>
+
+                            <strong>
+
+                                @(donHang.TongThanhToan.HasValue
+                                    ? donHang.TongThanhToan.Value.ToString("N0") + " đ"
+                                    : "Chưa xác định")
+
+                            </strong>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <!-- NGUOI NHAN -->
+
+                <div class="dh-card mb-4">
+
+                    <div class="dh-card-header">
+
+                        <h5>
+                            <i class="bi bi-geo-alt"></i>
+                            Người nhận hàng
+                        </h5>
+
+                    </div>
+
+                    <div class="dh-card-body">
+
+                        <strong>@donHang.TenNguoiNhan</strong>
+
+                        <p class="mt-2 mb-2">
+                            <i class="bi bi-telephone me-2"></i>
+                            @donHang.SoDienThoai
+                        </p>
+
+                        <p class="mb-0">
+                            <i class="bi bi-geo-alt me-2"></i>
+                            @donHang.DiaChiGiaoHang
+                        </p>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- NUT THAO TAC -->
+
+        <div class="dh-form-footer">
+
+            <a asp-action="Details"
+               asp-route-id="@Model.MaDonHang"
+               class="btn btn-outline-secondary">
+
+                <i class="bi bi-x-lg"></i>
+                Hủy bỏ
+
+            </a>
+
+            <button type="submit"
+                    class="btn dh-btn-primary"
+                    id="dhSaveButton">
+
+                <i class="bi bi-floppy"></i>
+                Lưu thay đổi
+
+            </button>
+
+        </div>
+
+    </form>
+
+</div>

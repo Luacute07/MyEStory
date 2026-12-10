@@ -1,0 +1,134 @@
+﻿@model MyEStory.Models.Entities.SanPham
+
+@{
+    ViewData["Title"] = "Xóa sản phẩm";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+
+    bool coDuLieuLienQuan =
+        Model.ChiTietDonHangs.Any()
+        || Model.DanhGia.Any()
+        || Model.SanPhamYeuThiches.Any();
+}
+
+<div class="admin-page-heading">
+
+    <div>
+
+        <h1 class="admin-page-title">
+            Xóa sản phẩm
+        </h1>
+
+        <p class="admin-page-subtitle">
+            Xác nhận trước khi xóa dữ liệu
+        </p>
+
+    </div>
+
+</div>
+
+<div class="sp-delete-card">
+
+    <div class="sp-delete-icon">
+
+        <i class="bi bi-exclamation-triangle"></i>
+
+    </div>
+
+    <h3>Xác nhận xóa sản phẩm</h3>
+
+    <p class="text-muted">
+        Bạn có chắc chắn muốn xóa sản phẩm này không?
+    </p>
+
+    <div class="sp-delete-product">
+
+        @if (!string.IsNullOrEmpty(Model.HinhAnh))
+        {
+            <img src="@Model.HinhAnh"
+                 alt="@Model.TenSanPham" />
+        }
+
+        <div>
+
+            <h5>@Model.TenSanPham</h5>
+
+            <p>
+                Danh mục:
+                @Model.MaDanhMucNavigation.TenDanhMuc
+            </p>
+
+            <p>
+                Giá bán:
+                @Model.DonGia.ToString("N0") đ
+            </p>
+
+            <p>
+                Tồn kho:
+                @(Model.TonKho?.SoLuongTon ?? 0)
+            </p>
+
+        </div>
+
+    </div>
+
+    @if (coDuLieuLienQuan)
+    {
+        <div class="alert alert-warning">
+
+            Sản phẩm đã có dữ liệu liên quan đến
+            đơn hàng, đánh giá hoặc danh sách yêu thích.
+
+            Không thể xóa sản phẩm này.
+            Vui lòng ngừng kinh doanh thay thế.
+
+        </div>
+
+        <a asp-action="Index"
+           class="btn btn-outline-secondary">
+
+            Quay lại danh sách
+
+        </a>
+    }
+    else
+    {
+        <div class="alert alert-danger">
+
+            <i class="bi bi-info-circle"></i>
+
+            Sản phẩm, tồn kho và bản ghi ảnh bổ sung
+            sẽ bị xóa khỏi hệ thống.
+
+            Thao tác này không thể hoàn tác.
+
+        </div>
+
+        <form asp-action="Delete"
+              asp-route-id="@Model.MaSanPham"
+              method="post">
+
+            @Html.AntiForgeryToken()
+
+            <div class="d-flex justify-content-center gap-3">
+
+                <a asp-action="Index"
+                   class="btn btn-outline-secondary">
+
+                    Hủy bỏ
+
+                </a>
+
+                <button type="submit"
+                        class="btn btn-danger">
+
+                    <i class="bi bi-trash"></i>
+                    Xác nhận xóa
+
+                </button>
+
+            </div>
+
+        </form>
+    }
+
+</div>

@@ -1,0 +1,199 @@
+﻿@model MyEStory.Models.ViewModels.CapNhatTonKhoViewModel
+
+@{
+    ViewData["Title"] = "Điều chỉnh tồn kho";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="admin-page-heading">
+
+    <div>
+
+        <h1 class="admin-page-title">
+            Điều chỉnh tồn kho
+        </h1>
+
+        <p class="admin-page-subtitle">
+            Cập nhật số lượng hàng hóa theo kiểm kê thực tế
+        </p>
+
+    </div>
+
+    <a asp-action="Index"
+       class="btn btn-outline-secondary">
+
+        <i class="bi bi-arrow-left"></i>
+        Quay lại
+
+    </a>
+
+</div>
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">
+
+        @TempData["Error"]
+
+    </div>
+}
+
+<form asp-action="Edit"
+      asp-route-id="@Model.MaSanPham"
+      method="post">
+
+    @Html.AntiForgeryToken()
+
+    <input asp-for="MaSanPham"
+           type="hidden" />
+
+    <input asp-for="SoLuongHienTai"
+           type="hidden" />
+
+    <div class="row g-4">
+
+        <!-- THONG TIN SAN PHAM -->
+
+        <div class="col-lg-4">
+
+            <div class="tk-card">
+
+                <h5 class="tk-card-title">
+
+                    <i class="bi bi-box-seam"></i>
+                    Thông tin sản phẩm
+
+                </h5>
+
+                @if (!string.IsNullOrEmpty(Model.HinhAnh))
+                {
+                    <img src="@Url.Content(Model.HinhAnh)"
+                         alt="@Model.TenSanPham"
+                         class="tk-detail-image" />
+                }
+                else
+                {
+                    <div class="tk-detail-no-image">
+
+                        <i class="bi bi-image"></i>
+
+                    </div>
+                }
+
+                <h5 class="mt-3">
+
+                    @Model.TenSanPham
+
+                </h5>
+
+                <p class="text-muted">
+
+                    @Model.TenDanhMuc
+
+                </p>
+
+                <hr />
+
+                <div class="tk-current-stock">
+
+                    <span>Số lượng tồn hiện tại</span>
+
+                    <h2>@Model.SoLuongHienTai</h2>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- FORM DIEU CHINH -->
+
+        <div class="col-lg-8">
+
+            <div class="tk-card">
+
+                <h5 class="tk-card-title">
+
+                    <i class="bi bi-pencil-square"></i>
+                    Thông tin điều chỉnh
+
+                </h5>
+
+                <div asp-validation-summary="ModelOnly"
+                     class="text-danger mb-3"></div>
+
+                <div class="mb-4">
+
+                    <label asp-for="SoLuongMoi"
+                           class="form-label"></label>
+
+                    <input asp-for="SoLuongMoi"
+                           type="number"
+                           min="0"
+                           step="1"
+                           required
+                           class="form-control"
+                           data-stock-input="edit"
+                           data-current="@Model.SoLuongHienTai"
+                           data-result="ketQuaDieuChinh"
+                           data-description="moTaDieuChinh" />
+
+                    <span asp-validation-for="SoLuongMoi"
+                          class="text-danger"></span>
+
+                </div>
+
+                <div class="tk-result-box">
+
+                    <span>Số lượng tồn kho mới</span>
+
+                    <h2 id="ketQuaDieuChinh">
+
+                        @Model.SoLuongMoi
+
+                    </h2>
+
+                    <small id="moTaDieuChinh">
+
+                        Chênh lệch so với tồn kho hiện tại
+
+                    </small>
+
+                </div>
+
+                <div class="alert alert-warning mt-4">
+
+                    <i class="bi bi-exclamation-triangle"></i>
+
+                    Số lượng tồn kho hiện tại sẽ được
+                    thay thế bằng số lượng mới.
+                    Vui lòng kiểm tra kỹ trước khi lưu.
+
+                </div>
+
+                <div class="tk-form-footer">
+
+                    <a asp-action="Index"
+                       class="btn btn-outline-secondary">
+
+                        Hủy bỏ
+
+                    </a>
+
+                    <button type="submit"
+                            class="admin-btn-primary">
+
+                        <i class="bi bi-floppy"></i>
+                        Lưu thay đổi
+
+                    </button>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</form>

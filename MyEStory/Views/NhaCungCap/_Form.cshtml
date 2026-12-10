@@ -1,0 +1,132 @@
+﻿@model MyEStory.Models.ViewModels.NhaCungCapViewModel
+
+<div asp-validation-summary="ModelOnly"
+     class="text-danger mb-3"></div>
+
+<div class="row g-4">
+
+    <div class="col-lg-8">
+
+        <div class="ncc-card">
+
+            <h5 class="ncc-card-title">
+                <i class="bi bi-truck"></i>
+                Thông tin nhà cung cấp
+            </h5>
+
+            <div class="mb-3">
+
+                <label asp-for="TenNhaCungCap"
+                       class="form-label"></label>
+
+                <input asp-for="TenNhaCungCap"
+                       class="form-control"
+                       placeholder="Nhập tên nhà cung cấp..." />
+
+                <span asp-validation-for="TenNhaCungCap"
+                      class="text-danger"></span>
+
+            </div>
+
+            <div class="row">
+
+                <div class="col-md-6 mb-3">
+
+                    <label asp-for="Email"
+                           class="form-label"></label>
+
+                    <input asp-for="Email"
+                           type="email"
+                           class="form-control"
+                           placeholder="example@gmail.com" />
+
+                    <span asp-validation-for="Email"
+                          class="text-danger"></span>
+
+                </div>
+
+                <div class="col-md-6 mb-3">
+
+                    <label asp-for="SoDienThoai"
+                           class="form-label"></label>
+
+                    <input asp-for="SoDienThoai"
+                           type="tel"
+                           class="form-control"
+                           placeholder="Nhập số điện thoại..." />
+
+                    <span asp-validation-for="SoDienThoai"
+                          class="text-danger"></span>
+
+                </div>
+
+            </div>
+
+            <div class="mb-3">
+
+                <label asp-for="DiaChi"
+                       class="form-label"></label>
+
+                <textarea asp-for="DiaChi"
+                          rows="4"
+                          class="form-control"
+                          placeholder="Nhập địa chỉ nhà cung cấp..."></textarea>
+
+                <span asp-validation-for="DiaChi"
+                      class="text-danger"></span>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- TRẠNG THÁI -->
+
+    <div class="col-lg-4">
+
+        <div class="ncc-card">
+
+            <h5 class="ncc-card-title">
+
+                <i class="bi bi-toggle-on"></i>
+                Trạng thái hoạt động
+
+            </h5>
+
+            <div class="form-check form-switch mb-3">
+
+                <input asp-for="TrangThai"
+                       class="form-check-input"
+                       role="switch" />
+
+                <label asp-for="TrangThai"
+                       class="form-check-label"></label>
+
+            </div>
+
+            <small class="text-muted">
+                Nhà cung cấp đang hoạt động có thể
+                được lựa chọn khi thêm sản phẩm mới.
+            </small>
+
+        </div>
+
+        <div class="ncc-card mt-3">
+
+            <h5 class="ncc-card-title">
+                <i class="bi bi-info-circle"></i>
+                Lưu ý
+            </h5>
+
+            <p class="text-muted mb-0">
+                Tên nhà cung cấp không được trùng lặp.
+                Email, số điện thoại và địa chỉ có thể
+                bổ sung sau.
+            </p>
+
+        </div>
+
+    </div>
+
+</div>

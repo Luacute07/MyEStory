@@ -1,0 +1,154 @@
+﻿@model MyEStory.Models.ViewModels.BannerViewModel
+
+@{
+    ViewData["Title"] = "Xóa Banner";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="admin-page-heading">
+
+    <div>
+
+        <h1 class="admin-page-title">
+            Xóa Banner
+        </h1>
+
+        <p class="admin-page-subtitle">
+            Xác nhận trước khi xóa quảng cáo
+        </p>
+
+    </div>
+
+    <a asp-action="Index"
+       class="btn btn-outline-secondary">
+
+        <i class="bi bi-arrow-left"></i>
+        Quay lại
+
+    </a>
+
+</div>
+
+<div class="bn-delete-card">
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger">
+
+            @TempData["Error"]
+
+        </div>
+    }
+
+    <div class="bn-delete-icon">
+
+        <i class="bi bi-trash3"></i>
+
+    </div>
+
+    <h3 class="text-center">
+        Bạn có chắc chắn muốn xóa Banner?
+    </h3>
+
+    <p class="text-muted text-center">
+
+        Banner sẽ bị xóa khỏi hệ thống.
+        Thao tác này không thể hoàn tác.
+
+    </p>
+
+    @if (!string.IsNullOrWhiteSpace(Model.HinhAnh))
+    {
+        <img src="@Url.Content(Model.HinhAnh)"
+             alt="@Model.TieuDe"
+             class="bn-delete-image" />
+    }
+
+    <div class="bn-delete-info">
+
+        <table class="table bn-detail-table mb-0">
+
+            <tr>
+
+                <th>Mã Banner</th>
+
+                <td>@Model.MaBanner</td>
+
+            </tr>
+
+            <tr>
+
+                <th>Tiêu đề</th>
+
+                <td>@Model.TieuDe</td>
+
+            </tr>
+
+            <tr>
+
+                <th>Thứ tự</th>
+
+                <td>@Model.ThuTu</td>
+
+            </tr>
+
+            <tr>
+
+                <th>Trạng thái</th>
+
+                <td>
+
+                    <span class="bn-status @Model.MauTrangThai">
+                        @Model.TrangThaiHienThi
+                    </span>
+
+                </td>
+
+            </tr>
+
+        </table>
+
+    </div>
+
+    @if (Model.TrangThaiHienThi == "Đang hiển thị")
+    {
+        <div class="alert alert-warning mt-3">
+
+            <i class="bi bi-exclamation-triangle me-2"></i>
+
+            Banner này đang đủ điều kiện hiển thị.
+            Bạn có thể ẩn Banner thay vì xóa vĩnh viễn.
+
+        </div>
+    }
+
+    <div class="d-flex justify-content-center
+        flex-wrap gap-3 mt-4">
+
+        <a asp-action="Index"
+           class="btn btn-outline-secondary">
+
+            <i class="bi bi-x-circle"></i>
+            Hủy bỏ
+
+        </a>
+
+        <form asp-action="Delete"
+              asp-route-id="@Model.MaBanner"
+              method="post">
+
+            @Html.AntiForgeryToken()
+
+            <button type="submit"
+                    class="btn btn-danger">
+
+                <i class="bi bi-trash"></i>
+                Xác nhận xóa
+
+            </button>
+
+        </form>
+
+    </div>
+
+</div>

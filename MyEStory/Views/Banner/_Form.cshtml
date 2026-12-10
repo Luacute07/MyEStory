@@ -1,0 +1,368 @@
+﻿@model MyEStory.Models.ViewModels.CapNhatBannerViewModel
+
+@{
+    bool coAnhCu =
+        !string.IsNullOrWhiteSpace(Model.HinhAnhHienTai);
+}
+
+<div asp-validation-summary="ModelOnly"
+     class="text-danger mb-3">
+</div>
+
+<div class="row g-4">
+
+    <!-- THONG TIN BANNER -->
+
+    <div class="col-xl-7">
+
+        <div class="bn-card h-100">
+
+            <h5 class="bn-card-title">
+
+                <i class="bi bi-info-circle"></i>
+                Thông tin Banner
+
+            </h5>
+
+            <div class="mb-3">
+
+                <label asp-for="TieuDe"
+                       class="form-label">
+                </label>
+
+                <span class="text-danger">*</span>
+
+                <input asp-for="TieuDe"
+                       class="form-control"
+                       maxlength="255"
+                       placeholder="Ví dụ: Khuyến mãi dã ngoại"
+                       required />
+
+                <span asp-validation-for="TieuDe"
+                      class="text-danger">
+                </span>
+
+            </div>
+
+            <div class="mb-3">
+
+                <label asp-for="LienKet"
+                       class="form-label">
+                </label>
+
+                <div class="input-group">
+
+                    <span class="input-group-text">
+
+                        <i class="bi bi-link-45deg"></i>
+
+                    </span>
+
+                    <input asp-for="LienKet"
+                           class="form-control"
+                           maxlength="500"
+                           placeholder="/Home/Index hoặc https://..." />
+
+                </div>
+
+                <span asp-validation-for="LienKet"
+                      class="text-danger">
+                </span>
+
+                <small class="text-muted">
+
+                    Liên kết sẽ được mở khi khách hàng nhấn Banner.
+                    Có thể để trống.
+
+                </small>
+
+            </div>
+
+            <div class="mb-3">
+
+                <label asp-for="ThuTu"
+                       class="form-label">
+                </label>
+
+                <input asp-for="ThuTu"
+                       type="number"
+                       min="0"
+                       max="2147483647"
+                       step="1"
+                       class="form-control"
+                       required />
+
+                <span asp-validation-for="ThuTu"
+                      class="text-danger">
+                </span>
+
+                <small class="text-muted">
+
+                    Số nhỏ hơn sẽ được hiển thị trước.
+
+                </small>
+
+            </div>
+
+            <hr class="my-4" />
+
+            <!-- THOI GIAN HIEN THI -->
+
+            <h5 class="bn-card-title">
+
+                <i class="bi bi-calendar-range"></i>
+                Thời gian hiển thị
+
+            </h5>
+
+            <div class="row g-3">
+
+                <div class="col-md-6">
+
+                    <label asp-for="NgayBatDau"
+                           class="form-label">
+                    </label>
+
+                    <span class="text-danger">*</span>
+
+                    <input asp-for="NgayBatDau"
+                           type="datetime-local"
+                           asp-format="{0:yyyy-MM-ddTHH:mm:ss}"
+                           step="1"
+                           class="form-control"
+                           required />
+
+                    <span asp-validation-for="NgayBatDau"
+                          class="text-danger">
+                    </span>
+
+                </div>
+
+                <div class="col-md-6">
+
+                    <label asp-for="NgayKetThuc"
+                           class="form-label">
+                    </label>
+
+                    <input asp-for="NgayKetThuc"
+                           type="datetime-local"
+                           asp-format="{0:yyyy-MM-ddTHH:mm:ss}"
+                           step="1"
+                           class="form-control" />
+
+                    <span asp-validation-for="NgayKetThuc"
+                          class="text-danger">
+                    </span>
+
+                    <small class="text-muted">
+
+                        Để trống nếu không giới hạn thời gian.
+
+                    </small>
+
+                </div>
+
+            </div>
+
+            <hr class="my-4" />
+
+            <!-- TRANG THAI -->
+
+            <div class="form-check form-switch">
+
+                <input asp-for="TrangThai"
+                       class="form-check-input"
+                       role="switch" />
+
+                <label asp-for="TrangThai"
+                       class="form-check-label fw-semibold">
+                </label>
+
+            </div>
+
+            <small class="text-muted">
+
+                Banner chỉ xuất hiện trên trang chủ
+                khi được kích hoạt và còn thời hạn.
+
+            </small>
+
+            <div class="bn-status-preview mt-3">
+
+                <span>Trạng thái dự kiến:</span>
+
+                <span id="bnStatusPreview"
+                      class="bn-status bn-status-secondary">
+
+                    Đang kiểm tra
+
+                </span>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- HINH ANH BANNER -->
+
+    <div class="col-xl-5">
+
+        <div class="bn-card mb-4">
+
+            <h5 class="bn-card-title">
+
+                <i class="bi bi-image"></i>
+                Hình ảnh Banner
+
+            </h5>
+
+            <label for="FileAnh"
+                   class="bn-upload-box">
+
+                <i class="bi bi-cloud-arrow-up"></i>
+
+                <strong>Chọn hình ảnh Banner</strong>
+
+                <small>
+                    JPG, JPEG, PNG, WEBP
+                </small>
+
+                <small>
+                    Dung lượng tối đa 5MB
+                </small>
+
+            </label>
+
+            <input asp-for="FileAnh"
+                   type="file"
+                   class="form-control mt-3"
+                   accept=".jpg,.jpeg,.png,.webp"
+                   data-current-image="@Model.HinhAnhHienTai"
+                   required="@(!coAnhCu)" />
+
+            <span asp-validation-for="FileAnh"
+                  class="text-danger">
+            </span>
+
+            <div id="bnImageError"
+                 class="text-danger small mt-2">
+            </div>
+
+            <div id="bnFileInfo"
+                 class="small text-muted mt-2">
+            </div>
+
+            @if (coAnhCu)
+            {
+                <div class="alert alert-info mt-3 mb-0">
+
+                    <i class="bi bi-info-circle me-1"></i>
+
+                    Nếu không chọn ảnh mới,
+                    hệ thống sẽ giữ nguyên ảnh hiện tại.
+
+                </div>
+            }
+
+            <hr class="my-4" />
+
+            <div class="d-flex justify-content-between
+                align-items-center mb-3">
+
+                <h6 class="mb-0 fw-semibold">
+                    Xem trước hình ảnh
+                </h6>
+
+                <button type="button"
+                        id="bnRemoveImage"
+                        class="btn btn-sm btn-outline-secondary"
+                        hidden>
+
+                    <i class="bi bi-x-circle"></i>
+                    Bỏ ảnh đã chọn
+
+                </button>
+
+            </div>
+
+            <div class="bn-preview-box">
+
+                <img id="bnImagePreview"
+                     src="@(coAnhCu
+                         ? Url.Content(Model.HinhAnhHienTai!)
+                     : null)"
+                     alt="Xem trước Banner"
+                     class="bn-preview-image"
+                     hidden="@(!coAnhCu)" />
+
+                <div id="bnPreviewPlaceholder"
+                     class="bn-preview-placeholder"
+                     hidden="@coAnhCu">
+
+                    <i class="bi bi-image"></i>
+
+                    <span>Chưa chọn hình ảnh</span>
+
+                </div>
+
+            </div>
+
+            <div class="mt-3">
+
+                <strong id="bnPreviewTitle">
+
+                    @(string.IsNullOrWhiteSpace(Model.TieuDe)
+                        ? "Tiêu đề Banner"
+                        : Model.TieuDe)
+
+                </strong>
+
+                <small id="bnImageSize"
+                       class="d-block text-muted mt-1">
+                </small>
+
+            </div>
+
+        </div>
+
+        <!-- HUONG DAN -->
+
+        <div class="bn-card">
+
+            <h5 class="bn-card-title">
+
+                <i class="bi bi-lightbulb"></i>
+                Hướng dẫn hình ảnh
+
+            </h5>
+
+            <ul class="bn-guide">
+
+                <li>
+                    Kích thước đề xuất: 1200 × 400 px.
+                </li>
+
+                <li>
+                    Tỷ lệ hình ảnh đề xuất: 3:1.
+                </li>
+
+                <li>
+                    Sử dụng ảnh rõ nét, dễ đọc nội dung.
+                </li>
+
+                <li>
+                    Không sử dụng hình ảnh lớn hơn 5MB.
+                </li>
+
+                <li>
+                    Có thể đặt lịch hiển thị Banner trong tương lai.
+                </li>
+
+            </ul>
+
+        </div>
+
+    </div>
+
+</div>

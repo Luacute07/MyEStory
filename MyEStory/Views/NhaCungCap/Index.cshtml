@@ -1,0 +1,304 @@
+﻿@using System.Linq
+@model IEnumerable<MyEStory.Models.ViewModels.NhaCungCapViewModel>
+
+@{
+    ViewData["Title"] = "Quản lý nhà cung cấp";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+
+    int stt = 1;
+    bool? trangThai = ViewBag.TrangThai;
+}
+
+<div class="admin-page-heading">
+    <div>
+        <h1 class="admin-page-title">
+            Quản lý nhà cung cấp
+        </h1>
+
+        <p class="admin-page-subtitle">
+            Quản lý đối tác cung cấp sản phẩm cho MYEStore
+        </p>
+    </div>
+
+    <a asp-action="Create" class="admin-btn-primary">
+        <i class="bi bi-plus-lg"></i>
+        Thêm nhà cung cấp
+    </a>
+</div>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">
+        <i class="bi bi-check-circle"></i>
+        @TempData["Success"]
+    </div>
+}
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">
+        <i class="bi bi-exclamation-circle"></i>
+        @TempData["Error"]
+    </div>
+}
+
+<!-- THỐNG KÊ -->
+
+<div class="row g-3 mb-4">
+
+    <div class="col-md-4">
+        <div class="ncc-stat-card">
+
+            <div class="ncc-stat-icon ncc-green">
+                <i class="bi bi-truck"></i>
+            </div>
+
+            <div>
+                <span>Tổng nhà cung cấp</span>
+                <h3>@ViewBag.TongNhaCungCap</h3>
+            </div>
+
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="ncc-stat-card">
+
+            <div class="ncc-stat-icon ncc-blue">
+                <i class="bi bi-check-circle"></i>
+            </div>
+
+            <div>
+                <span>Đang hoạt động</span>
+                <h3>@ViewBag.DangHoatDong</h3>
+            </div>
+
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="ncc-stat-card">
+
+            <div class="ncc-stat-icon ncc-red">
+                <i class="bi bi-x-circle"></i>
+            </div>
+
+            <div>
+                <span>Ngừng hoạt động</span>
+                <h3>@ViewBag.NgungHoatDong</h3>
+            </div>
+
+        </div>
+    </div>
+
+</div>
+
+<div class="ncc-card">
+
+    <!-- TÌM KIẾM VÀ BỘ LỌC -->
+
+    <form asp-action="Index"
+          method="get"
+          class="row g-3 mb-4">
+
+        <div class="col-lg-5">
+
+            <input type="search"
+                   name="keyword"
+                   value="@ViewBag.Keyword"
+                   class="form-control"
+                   placeholder="Nhập tên, email, số điện thoại..." />
+
+        </div>
+
+        <div class="col-lg-3">
+
+            <select name="trangThai" class="form-select">
+
+                <option value="">
+                    Tất cả trạng thái
+                </option>
+
+                <option value="true"
+                        selected="@(trangThai == true)">
+                    Đang hoạt động
+                </option>
+
+                <option value="false"
+                        selected="@(trangThai == false)">
+                    Ngừng hoạt động
+                </option>
+
+            </select>
+
+        </div>
+
+        <div class="col-lg-4 d-flex gap-2">
+
+            <button type="submit"
+                    class="admin-btn-primary">
+
+                <i class="bi bi-search"></i>
+                Tìm kiếm
+
+            </button>
+
+            <a asp-action="Index"
+               class="btn btn-outline-secondary">
+
+                Làm mới
+
+            </a>
+
+        </div>
+
+    </form>
+
+    <!-- DANH SÁCH NHÀ CUNG CẤP -->
+
+    <div class="table-responsive">
+
+        <table class="table ncc-table align-middle">
+
+            <thead>
+                <tr>
+                    <th>STT</th>
+                    <th>Nhà cung cấp</th>
+                    <th>Số điện thoại</th>
+                    <th>Địa chỉ</th>
+                    <th>Sản phẩm</th>
+                    <th>Trạng thái</th>
+                    <th>Thao tác</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                @if (!Model.Any())
+                {
+                    <tr>
+                        <td colspan="7"
+                            class="text-center py-5 text-muted">
+
+                            <i class="bi bi-truck fs-1"></i>
+
+                            <p class="mt-2">
+                                Không tìm thấy nhà cung cấp.
+                            </p>
+
+                        </td>
+                    </tr>
+                }
+                else
+                {
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+
+                            <td>@(stt++)</td>
+
+                            <td>
+                                <strong>
+                                    @item.TenNhaCungCap
+                                </strong>
+
+                                <small class="d-block text-muted">
+                                    @(item.Email ?? "Chưa có email")
+                                </small>
+                            </td>
+
+                            <td>
+                                @(item.SoDienThoai ?? "Chưa cập nhật")
+                            </td>
+
+                            <td class="ncc-address">
+                                @(item.DiaChi ?? "Chưa cập nhật")
+                            </td>
+
+                            <td>
+                                <span class="ncc-count">
+                                    @item.SoLuongSanPham
+                                </span>
+                            </td>
+
+                            <td>
+                                @if (item.TrangThai)
+                                {
+                                    <span class="ncc-status-active">
+                                        Hoạt động
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="ncc-status-inactive">
+                                        Ngừng hoạt động
+                                    </span>
+                                }
+                            </td>
+
+                            <td>
+
+                                <div class="ncc-actions">
+
+                                    <a asp-action="Details"
+                                       asp-route-id="@item.MaNhaCungCap"
+                                       class="ncc-action ncc-purple"
+                                       title="Xem chi tiết">
+
+                                        <i class="bi bi-eye"></i>
+
+                                    </a>
+
+                                    <a asp-action="Edit"
+                                       asp-route-id="@item.MaNhaCungCap"
+                                       class="ncc-action ncc-blue"
+                                       title="Chỉnh sửa">
+
+                                        <i class="bi bi-pencil-square"></i>
+
+                                    </a>
+
+                                    <form asp-action="ToggleStatus"
+                                          asp-route-id="@item.MaNhaCungCap"
+                                          method="post">
+
+                                        @Html.AntiForgeryToken()
+
+                                        <button type="submit"
+                                                class="ncc-action ncc-green"
+                                                title="Đổi trạng thái">
+
+                                            <i class="bi @(item.TrangThai ? "bi-toggle-on" : "bi-toggle-off")"></i>
+
+                                        </button>
+
+                                    </form>
+
+                                    <a asp-action="Delete"
+                                       asp-route-id="@item.MaNhaCungCap"
+                                       class="ncc-action ncc-red"
+                                       title="Xóa">
+
+                                        <i class="bi bi-trash"></i>
+
+                                    </a>
+
+                                </div>
+
+                            </td>
+
+                        </tr>
+                    }
+                }
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    <div class="text-muted mt-3">
+        Tổng cộng: @Model.Count() nhà cung cấp
+    </div>
+
+</div>

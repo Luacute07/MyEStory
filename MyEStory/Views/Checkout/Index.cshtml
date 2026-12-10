@@ -1,0 +1,570 @@
+﻿@model MyEStory.Models.ViewModels.CheckoutViewModel
+@using System.Globalization
+
+@{
+    ViewData["Title"] = "Đặt hàng";
+    Layout = "~/Views/Shared/_StoreLayout.cshtml";
+
+    var culture = CultureInfo.GetCultureInfo("vi-VN");
+}
+
+<div class="checkout-page">
+
+    <!-- DIEU HUONG -->
+    <div class="checkout-breadcrumb">
+        <a asp-controller="Home" asp-action="Index">
+            Trang chủ
+        </a>
+
+        <i class="bi bi-chevron-right"></i>
+
+        <a asp-controller="Cart" asp-action="Index">
+            Giỏ hàng
+        </a>
+
+        <i class="bi bi-chevron-right"></i>
+
+        <span>Đặt hàng</span>
+    </div>
+
+
+    <!-- TIEU DE -->
+    <div class="checkout-heading">
+        <h1>
+            <i class="bi bi-bag-check"></i>
+            Đặt hàng
+        </h1>
+
+        <p>
+            Kiểm tra thông tin và hoàn tất đơn hàng của bạn.
+        </p>
+    </div>
+
+
+    <!-- TIEN TRINH -->
+    <div class="checkout-steps">
+
+        <div class="checkout-step completed">
+            <span>
+                <i class="bi bi-check-lg"></i>
+            </span>
+            Giỏ hàng
+        </div>
+
+        <div class="checkout-step-line"></div>
+
+        <div class="checkout-step active">
+            <span>2</span>
+            Đặt hàng
+        </div>
+
+        <div class="checkout-step-line"></div>
+
+        <div class="checkout-step">
+            <span>3</span>
+            Hoàn tất
+        </div>
+
+    </div>
+
+
+    <!-- FORM DAT HANG -->
+    <form asp-controller="Checkout"
+          asp-action="PlaceOrder"
+          method="post"
+          id="checkoutForm">
+
+        @Html.AntiForgeryToken()
+
+        <input asp-for="CheckoutToken" type="hidden" />
+
+        <div asp-validation-summary="ModelOnly"
+             class="checkout-validation">
+        </div>
+
+        <div class="checkout-layout">
+
+            <!-- COT BEN TRAI -->
+            <div class="checkout-left">
+
+                <!-- THONG TIN NGUOI NHAN -->
+                <section class="checkout-card">
+
+                    <h2 class="checkout-card-title">
+                        <i class="bi bi-geo-alt"></i>
+                        Địa chỉ nhận hàng
+                    </h2>
+
+                    <div class="checkout-form-grid">
+
+                        <div class="checkout-field">
+                            <label asp-for="TenNguoiNhan">
+                                Họ và tên người nhận
+                                <span>*</span>
+                            </label>
+
+                            <input asp-for="TenNguoiNhan"
+                                   placeholder="Nhập họ và tên"
+                                   autocomplete="name" />
+
+                            <span asp-validation-for="TenNguoiNhan"
+                                  class="checkout-error">
+                            </span>
+                        </div>
+
+                        <div class="checkout-field">
+                            <label asp-for="SoDienThoai">
+                                Số điện thoại
+                                <span>*</span>
+                            </label>
+
+                            <input asp-for="SoDienThoai"
+                                   type="tel"
+                                   maxlength="10"
+                                   placeholder="Nhập số điện thoại"
+                                   autocomplete="tel" />
+
+                            <span asp-validation-for="SoDienThoai"
+                                  class="checkout-error">
+                            </span>
+                        </div>
+
+                        <div class="checkout-field">
+                            <label asp-for="TinhThanh">
+                                Tỉnh / Thành phố
+                                <span>*</span>
+                            </label>
+
+                            <input asp-for="TinhThanh"
+                                   placeholder="Nhập tỉnh hoặc thành phố" />
+
+                            <span asp-validation-for="TinhThanh"
+                                  class="checkout-error">
+                            </span>
+                        </div>
+
+                        <div class="checkout-field">
+                            <label asp-for="PhuongXa">
+                                Phường / Xã
+                                <span>*</span>
+                            </label>
+
+                            <input asp-for="PhuongXa"
+                                   placeholder="Nhập phường hoặc xã" />
+
+                            <span asp-validation-for="PhuongXa"
+                                  class="checkout-error">
+                            </span>
+                        </div>
+
+                        <div class="checkout-field checkout-full">
+
+                            <label asp-for="DiaChiChiTiet">
+                                Địa chỉ chi tiết
+                                <span>*</span>
+                            </label>
+
+                            <textarea asp-for="DiaChiChiTiet"
+                                      rows="3"
+                                      placeholder="Số nhà, tên đường, khu phố...">
+                            </textarea>
+
+                            <span asp-validation-for="DiaChiChiTiet"
+                                  class="checkout-error">
+                            </span>
+
+                        </div>
+
+                        <div class="checkout-full">
+
+                            <label class="checkout-checkbox">
+
+                                <input asp-for="LuuDiaChi" />
+
+                                <span>
+                                    Lưu địa chỉ cho lần mua tiếp theo
+                                </span>
+
+                            </label>
+
+                        </div>
+
+                    </div>
+
+                </section>
+
+
+                <!-- VAN CHUYEN -->
+                <section class="checkout-card">
+
+                    <h2 class="checkout-card-title">
+                        <i class="bi bi-truck"></i>
+                        Phương thức vận chuyển
+                    </h2>
+
+                    <div class="checkout-shipping">
+
+                        <div class="checkout-shipping-icon">
+                            <i class="bi bi-truck"></i>
+                        </div>
+
+                        <div class="checkout-shipping-info">
+                            <strong>
+                                Giao hàng tiêu chuẩn
+                            </strong>
+
+                            <small>
+                                Giao hàng đến địa chỉ người nhận
+                            </small>
+                        </div>
+
+                        <strong class="checkout-green">
+                            @Model.PhiVanChuyen.ToString("N0", culture) đ
+                        </strong>
+
+                    </div>
+
+                </section>
+
+
+                <!-- GHI CHU -->
+                <section class="checkout-card">
+
+                    <h2 class="checkout-card-title">
+                        <i class="bi bi-pencil-square"></i>
+                        Ghi chú đơn hàng
+                    </h2>
+
+                    <div class="checkout-field">
+
+                        <textarea asp-for="GhiChu"
+                                  rows="4"
+                                  maxlength="500"
+                                  placeholder="Nhập ghi chú cho người bán (không bắt buộc)">
+                        </textarea>
+
+                        <span asp-validation-for="GhiChu"
+                              class="checkout-error">
+                        </span>
+
+                    </div>
+
+                </section>
+
+
+                <!-- PHUONG THUC THANH TOAN -->
+                <section class="checkout-card">
+
+                    <h2 class="checkout-card-title">
+                        <i class="bi bi-credit-card"></i>
+                        Phương thức thanh toán
+                    </h2>
+
+                    <!-- COD -->
+                    <label class="checkout-payment">
+
+                        <input asp-for="PhuongThucThanhToan"
+                               type="radio"
+                               value="COD"
+                               id="checkoutCOD" />
+
+                        <div class="checkout-payment-icon">
+                            <i class="bi bi-cash-stack"></i>
+                        </div>
+
+                        <div class="checkout-payment-info">
+
+                            <strong>
+                                Thanh toán khi nhận hàng
+                            </strong>
+
+                            <small>
+                                Thanh toán bằng tiền mặt khi nhận hàng (COD).
+                            </small>
+
+                        </div>
+
+                    </label>
+
+
+                    <!-- PAYPAL -->
+                    <label class="checkout-payment" for="paymentPayPal">
+
+                        <input type="radio"
+                               asp-for="PhuongThucThanhToan"
+                               value="PayPal"
+                               id="paymentPayPal" />
+
+                        <div class="checkout-payment-icon checkout-paypal">
+                            <i class="bi bi-paypal"></i>
+                        </div>
+
+                        <div class="checkout-payment-info">
+
+                            <strong>
+                                Thanh toán trực tuyến PayPal
+                            </strong>
+
+                            <small>
+                                Thanh toán trực tuyến an toàn qua PayPal.
+                            </small>
+
+                        </div>
+
+                    </label>
+                    <span asp-validation-for="PhuongThucThanhToan"
+                          class="checkout-error">
+                    </span>
+
+                </section>
+
+            </div>
+
+
+            <!-- COT BEN PHAI -->
+            <aside class="checkout-right">
+
+                <section class="checkout-card checkout-summary">
+
+                    <h2 class="checkout-card-title">
+                        <i class="bi bi-bag"></i>
+                        Đơn hàng của bạn
+                    </h2>
+
+                    <div class="checkout-product-count">
+                        @Model.Items.Count sản phẩm
+                        - @Model.TongSoLuong mặt hàng
+                    </div>
+
+
+                    <!-- DANH SACH SAN PHAM -->
+                    <div class="checkout-products">
+
+                        @foreach (var item in Model.Items)
+                        {
+                            <div class="checkout-product">
+
+                                <div class="checkout-product-image">
+
+                                    @if (!string.IsNullOrWhiteSpace(item.HinhAnh))
+                                    {
+                                        <img src="@Url.Content(item.HinhAnh)"
+                                             alt="@item.TenSanPham" />
+                                    }
+                                    else
+                                    {
+                                        <i class="bi bi-image"></i>
+                                    }
+
+                                    <span class="checkout-product-quantity">
+                                        @item.SoLuong
+                                    </span>
+
+                                </div>
+
+                                <div class="checkout-product-info">
+
+                                    <a asp-controller="CuaHang"
+                                       asp-action="Details"
+                                       asp-route-id="@item.MaSanPham">
+
+                                        @item.TenSanPham
+
+                                    </a>
+
+                                    <small>
+                                        Số lượng: @item.SoLuong
+                                    </small>
+
+                                    <div class="checkout-product-price">
+
+                                        <strong>
+                                            @item.GiaBan.ToString("N0", culture) đ
+                                        </strong>
+
+                                        @if (item.GiaBan < item.DonGia)
+                                        {
+                                            <del>
+                                                @item.DonGia.ToString("N0", culture) đ
+                                            </del>
+                                        }
+
+                                    </div>
+
+                                </div>
+
+                                <div class="checkout-product-total">
+
+                                    @item.ThanhTien.ToString("N0", culture) đ
+
+                                </div>
+
+                            </div>
+                        }
+
+                    </div>
+
+
+                    <!-- VOUCHER -->
+                    <div class="checkout-voucher">
+
+                        <h3>
+                            <i class="bi bi-ticket-perforated"></i>
+                            Mã giảm giá
+                        </h3>
+
+                        <div class="checkout-voucher-input">
+
+                            <input asp-for="MaGiamGia"
+                                   id="checkoutVoucherCode"
+                                   maxlength="50"
+                                   placeholder="Nhập mã giảm giá"
+                                   autocomplete="off" />
+
+                            <button type="button"
+                                    id="checkoutApplyVoucher"
+                                    data-url="@Url.Action("ApplyVoucher", "Checkout")">
+
+                                Áp dụng
+
+                            </button>
+
+                        </div>
+
+                        <span asp-validation-for="MaGiamGia"
+                              class="checkout-error">
+                        </span>
+
+                        <div id="checkoutVoucherMessage"
+                             class="checkout-voucher-message"
+                             role="status">
+
+                            @Model.ThongBaoVoucher
+
+                        </div>
+
+                        <button type="button"
+                                class="checkout-remove-voucher"
+                                id="checkoutRemoveVoucher">
+
+                            <i class="bi bi-x-circle"></i>
+                            Bỏ mã giảm giá
+
+                        </button>
+
+                    </div>
+
+
+                    <!-- TONG TIEN -->
+                    <div class="checkout-calculation">
+
+                        <div class="checkout-total-row">
+                            <span>Tổng giá sản phẩm</span>
+
+                            <strong>
+                                @Model.TongTienGoc.ToString("N0", culture) đ
+                            </strong>
+                        </div>
+
+                        <div class="checkout-total-row">
+
+                            <span>Khuyến mãi sản phẩm</span>
+
+                            <strong class="checkout-green">
+                                -@Model.TienTietKiem.ToString("N0", culture) đ
+                            </strong>
+
+                        </div>
+
+                        <div class="checkout-total-row">
+
+                            <span>Tổng tiền hàng</span>
+
+                            <strong id="checkoutSubtotal">
+                                @Model.TongTienHang.ToString("N0", culture) đ
+                            </strong>
+
+                        </div>
+
+                        <div class="checkout-total-row">
+
+                            <span>Phí vận chuyển</span>
+
+                            <strong id="checkoutShippingFee">
+                                @Model.PhiVanChuyen.ToString("N0", culture) đ
+                            </strong>
+
+                        </div>
+
+                        <div class="checkout-total-row">
+
+                            <span>Giảm giá voucher</span>
+
+                            <strong id="checkoutDiscount"
+                                    class="checkout-green">
+
+                                -@Model.TienGiamGia.ToString("N0", culture) đ
+
+                            </strong>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- TONG THANH TOAN -->
+                    <div class="checkout-grand-total">
+
+                        <span>Tổng thanh toán</span>
+
+                        <strong id="checkoutGrandTotal">
+                            @Model.TongThanhToan.ToString("N0", culture) đ
+                        </strong>
+
+                    </div>
+
+
+                    <!-- NUT DAT HANG -->
+                    <button type="submit"
+                            id="checkoutSubmit"
+                            class="checkout-submit"
+                            disabled="@(!Model.CoTheDatHang)">
+
+                        <i class="bi bi-bag-check"></i>
+
+                        <span id="checkoutSubmitText">
+                            ĐẶT HÀNG
+                        </span>
+
+                    </button>
+
+                    <p class="checkout-security">
+
+                        <i class="bi bi-shield-check"></i>
+
+                        Thông tin đặt hàng của bạn được bảo vệ.
+
+                    </p>
+
+                    <a asp-controller="Cart"
+                       asp-action="Index"
+                       class="checkout-back-cart">
+
+                        <i class="bi bi-arrow-left"></i>
+                        Quay lại giỏ hàng
+
+                    </a>
+
+                </section>
+
+            </aside>
+
+        </div>
+
+    </form>
+
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

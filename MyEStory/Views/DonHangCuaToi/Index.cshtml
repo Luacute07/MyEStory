@@ -1,0 +1,802 @@
+﻿@model MyEStory.Models.ViewModels.LichSuDonHangViewModel
+@using System.Globalization
+
+@{
+    ViewData["Title"] = "Đơn hàng của tôi";
+    Layout = "~/Views/Shared/_StoreLayout.cshtml";
+
+    var vi = CultureInfo.GetCultureInfo("vi-VN");
+
+    var dangXuLy =
+        Model.ChoXacNhan
+        + Model.DaXacNhan
+        + Model.DangChuanBi;
+
+    var tabs = new[]
+    {
+        new
+        {
+            Id = (int?)null,
+            Ten = "Tất cả",
+            SoLuong = Model.TongDonHang
+        },
+        new
+        {
+            Id = (int?)1,
+            Ten = "Chờ xác nhận",
+            SoLuong = Model.ChoXacNhan
+        },
+        new
+        {
+            Id = (int?)2,
+            Ten = "Đã xác nhận",
+            SoLuong = Model.DaXacNhan
+        },
+        new
+        {
+            Id = (int?)3,
+            Ten = "Đang chuẩn bị",
+            SoLuong = Model.DangChuanBi
+        },
+        new
+        {
+            Id = (int?)4,
+            Ten = "Đang giao hàng",
+            SoLuong = Model.DangGiaoHang
+        },
+        new
+        {
+            Id = (int?)5,
+            Ten = "Hoàn thành",
+            SoLuong = Model.HoanThanh
+        },
+        new
+        {
+            Id = (int?)6,
+            Ten = "Đã hủy",
+            SoLuong = Model.DaHuy
+        }
+    };
+
+    var trangBatDau =
+        Math.Max(1, Model.TrangHienTai - 2);
+
+    var trangKetThuc =
+        Math.Min(
+            Model.TongSoTrang,
+            Model.TrangHienTai + 2);
+}
+
+<div class="myorders-page">
+
+    <!-- ======================================
+         1. BREADCRUMB
+         ====================================== -->
+
+    <div class="myorders-breadcrumb">
+
+        <a asp-controller="Home"
+           asp-action="Index">
+
+            <i class="bi bi-house-door"></i>
+            Trang chủ
+
+        </a>
+
+        <i class="bi bi-chevron-right"></i>
+
+        <span>Đơn hàng của tôi</span>
+
+    </div>
+
+
+    <!-- ======================================
+         2. TIEU DE
+         ====================================== -->
+
+    <div class="myorders-heading">
+
+        <div>
+
+            <h1>
+                <i class="bi bi-bag-check"></i>
+                Đơn hàng của tôi
+            </h1>
+
+            <p>
+                Quản lý, theo dõi và kiểm tra
+                các đơn hàng đã đặt tại MYEStore.
+            </p>
+
+        </div>
+
+        <a asp-controller="CuaHang"
+           asp-action="Index"
+           class="myorders-btn-primary">
+
+            <i class="bi bi-cart-plus"></i>
+            Tiếp tục mua sắm
+
+        </a>
+
+    </div>
+
+
+    <!-- ======================================
+         3. THONG BAO
+         ====================================== -->
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success">
+
+            <i class="bi bi-check-circle"></i>
+
+            @TempData["Success"]
+
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger">
+
+            <i class="bi bi-exclamation-circle"></i>
+
+            @TempData["Error"]
+
+        </div>
+    }
+
+
+    <!-- ======================================
+         4. THONG KE DON HANG
+         ====================================== -->
+
+    <div class="myorders-stat-grid">
+
+        <a asp-action="Index"
+           class="myorders-stat-card">
+
+            <div class="myorders-stat-icon stat-green">
+                <i class="bi bi-bag"></i>
+            </div>
+
+            <div>
+                <strong>@Model.TongDonHang</strong>
+                <span>Tổng đơn hàng</span>
+            </div>
+
+        </a>
+
+        <div class="myorders-stat-card">
+
+            <div class="myorders-stat-icon stat-orange">
+                <i class="bi bi-clock-history"></i>
+            </div>
+
+            <div>
+                <strong>@dangXuLy</strong>
+                <span>Đang xử lý</span>
+            </div>
+
+        </div>
+
+        <a asp-action="Index"
+           asp-route-maTrangThai="4"
+           class="myorders-stat-card">
+
+            <div class="myorders-stat-icon stat-blue">
+                <i class="bi bi-truck"></i>
+            </div>
+
+            <div>
+                <strong>@Model.DangGiaoHang</strong>
+                <span>Đang giao hàng</span>
+            </div>
+
+        </a>
+
+        <a asp-action="Index"
+           asp-route-maTrangThai="5"
+           class="myorders-stat-card">
+
+            <div class="myorders-stat-icon stat-green">
+                <i class="bi bi-check-circle"></i>
+            </div>
+
+            <div>
+                <strong>@Model.HoanThanh</strong>
+                <span>Hoàn thành</span>
+            </div>
+
+        </a>
+
+    </div>
+
+
+    <!-- ======================================
+         5. TIM KIEM VA BO LOC
+         ====================================== -->
+
+    <div class="myorders-filter-card">
+
+        <form asp-controller="DonHangCuaToi"
+              asp-action="Index"
+              method="get"
+              class="myorders-search-form">
+
+            <input type="hidden"
+                   name="maTrangThai"
+                   value="@Model.MaTrangThai" />
+
+            <div class="myorders-search-box">
+
+                <i class="bi bi-search"></i>
+
+                <input type="text"
+                       name="keyword"
+                       value="@Model.Keyword"
+                       maxlength="100"
+                       aria-label="Tìm kiếm đơn hàng"
+                       placeholder="Tìm mã đơn hàng hoặc tên sản phẩm..." />
+
+            </div>
+
+            <button type="submit"
+                    class="myorders-btn-primary">
+
+                <i class="bi bi-search"></i>
+                Tìm kiếm
+
+            </button>
+
+            @if (!string.IsNullOrWhiteSpace(Model.Keyword)
+                || Model.MaTrangThai.HasValue)
+            {
+                <a asp-action="Index"
+                   class="myorders-btn-outline">
+
+                    <i class="bi bi-arrow-clockwise"></i>
+                    Đặt lại
+
+                </a>
+            }
+
+        </form>
+
+
+        <!-- BO LOC TRANG THAI -->
+
+        <div class="myorders-tabs">
+
+            @foreach (var tab in tabs)
+            {
+                var active =
+                    Model.MaTrangThai == tab.Id;
+
+                <a asp-controller="DonHangCuaToi"
+                   asp-action="Index"
+                   asp-route-maTrangThai="@tab.Id"
+                   asp-route-keyword="@Model.Keyword"
+                   asp-route-page="1"
+                   class="myorders-tab @(active ? "active" : "")">
+
+                    @tab.Ten
+
+                    <span class="myorders-tab-count">
+                        @tab.SoLuong
+                    </span>
+
+                </a>
+            }
+
+        </div>
+
+    </div>
+
+
+    <!-- ======================================
+         6. KET QUA TIM KIEM
+         ====================================== -->
+
+    <div class="myorders-result-info">
+
+        <span>
+            Tìm thấy
+            <strong>@Model.TongKetQua</strong>
+            đơn hàng
+        </span>
+
+        @if (!string.IsNullOrWhiteSpace(Model.Keyword))
+        {
+            <span>
+                Từ khóa:
+                <strong>@Model.Keyword</strong>
+            </span>
+        }
+
+    </div>
+
+
+    <!-- ======================================
+         7. DANH SACH DON HANG
+         ====================================== -->
+    @if (Model.DonHangs.Count == 0)
+    {
+        <div class="myorders-empty">
+
+            <div class="myorders-empty-icon">
+                <i class="bi bi-bag-x"></i>
+            </div>
+
+            @if (Model.TongDonHang == 0)
+            {
+                <h3>Bạn chưa có đơn hàng nào</h3>
+
+                <p>
+                    Hãy khám phá các sản phẩm
+                    hấp dẫn tại MYEStore.
+                </p>
+
+                <a asp-controller="CuaHang"
+                   asp-action="Index"
+                   class="myorders-btn-primary">
+
+                    <i class="bi bi-cart-plus"></i>
+                    Mua sắm ngay
+
+                </a>
+            }
+            else
+            {
+                <h3>Không tìm thấy đơn hàng</h3>
+
+                <p>
+                    Vui lòng thử từ khóa hoặc
+                    trạng thái khác.
+                </p>
+
+                <a asp-action="Index"
+                   class="myorders-btn-primary">
+
+                    Xem tất cả đơn hàng
+
+                </a>
+            }
+
+        </div>
+    }
+    else
+    {
+        <div class="myorders-list">
+
+            @foreach (var donHang in Model.DonHangs)
+            {
+                <article class="myorders-card">
+
+                    <!-- DAU DON HANG -->
+
+                    <div class="myorders-card-header">
+
+                        <div>
+
+                            <a asp-action="Details"
+                               asp-route-id="@donHang.MaDonHang"
+                               class="myorders-order-code">
+
+                                <i class="bi bi-receipt"></i>
+
+                                Đơn hàng
+                                #@donHang.MaDonHang.ToString("D6")
+
+                            </a>
+
+                            <div class="myorders-order-date">
+
+                                <i class="bi bi-calendar3"></i>
+
+                                @donHang.NgayDat.ToString(
+                                    "dd/MM/yyyy HH:mm")
+
+                            </div>
+
+                        </div>
+
+                        <span class="myorders-status @donHang.TrangThaiCss">
+
+                            @donHang.TenTrangThai
+
+                        </span>
+
+                    </div>
+
+
+                    <!-- SAN PHAM TRONG DON HANG -->
+
+                    <div class="myorders-products">
+
+                        @foreach (var sp in donHang.SanPhams)
+                        {
+                            var anh =
+                                string.IsNullOrWhiteSpace(sp.HinhAnh)
+                                ? null
+                                : Url.Content(sp.HinhAnh);
+
+                            <div class="myorders-product">
+
+                                <div class="myorders-product-image">
+
+                                    @if (anh != null)
+                                    {
+                                        <img src="@anh"
+                                             alt="@sp.TenSanPham"
+                                             loading="lazy" />
+                                    }
+                                    else
+                                    {
+                                        <i class="bi bi-image"></i>
+                                    }
+
+                                </div>
+
+                                <div class="myorders-product-info">
+
+                                    <a asp-controller="CuaHang"
+                                       asp-action="Details"
+                                       asp-route-id="@sp.MaSanPham"
+                                       class="myorders-product-name">
+
+                                        @sp.TenSanPham
+
+                                    </a>
+
+                                    <span class="myorders-quantity">
+
+                                        Số lượng: @sp.SoLuong
+
+                                    </span>
+                                    <!-- NUT DANH GIA SAN PHAM -->
+                                    @if (sp.CoTheDanhGia)
+                                    {
+                                        <div class="myorder-review-actions">
+
+                                            <button type="button"
+                                                    class="myorder-review-btn js-order-review"
+                                                    data-bs-toggle="modal"
+                                                    data-bs-target="#orderReviewModal"
+                                                    data-product-id="@sp.MaSanPham"
+                                                    data-product-name="@sp.TenSanPham"
+                                                    data-review-id="@sp.MaDanhGia"
+                                                    data-reviewed="@(sp.DaDanhGia ? "true" : "false")"
+                                                    data-rating="@sp.SoSaoDanhGia"
+                                                    data-review-visible="@(sp.TrangThaiDanhGia == false ? "false" : "true")"
+                                                    data-content="@sp.NoiDungDanhGia">
+
+                                                @if (sp.DaDanhGia)
+                                                {
+                                                    <i class="bi bi-pencil-square"></i>
+                                                    <span>Xem/Sửa đánh giá</span>
+                                                }
+                                                else
+                                                {
+                                                    <i class="bi bi-star"></i>
+                                                    <span>Đánh giá sản phẩm</span>
+                                                }
+
+                                            </button>
+
+                                            @if (sp.DaDanhGia &&
+                                                 sp.TrangThaiDanhGia == false)
+                                            {
+                                                <small class="text-muted">
+                                                    Đánh giá đang bị ẩn
+                                                </small>
+                                            }
+
+                                        </div>
+                                    }
+
+
+
+                                    <div class="myorders-product-prices">
+
+                                        @if (sp.GiamGia > 0)
+                                        {
+                                            <del>
+
+                                                @sp.DonGia.ToString(
+                                                    "N0", vi) đ
+
+                                            </del>
+                                        }
+
+                                        <strong>
+
+                                            @sp.GiaBan.ToString(
+                                                "N0", vi) đ
+
+                                        </strong>
+
+                                    </div>
+
+                                </div>
+
+                                <div class="myorders-product-total">
+
+                                    <small>Thành tiền</small>
+
+                                    <strong>
+
+                                        @sp.ThanhTien.ToString(
+                                            "N0", vi) đ
+
+                                    </strong>
+
+                                </div>
+
+                            </div>
+                        }
+
+                    </div>
+                    <!-- THONG TIN THANH TOAN -->
+
+                    <div class="myorders-payment-row">
+
+                        <div class="myorders-payment-method">
+
+                            @if (donHang.PhuongThuc == "PayPal")
+                            {
+                                <i class="bi bi-paypal myorders-paypal-icon"></i>
+
+                                <span>PayPal</span>
+                            }
+                            else if (donHang.PhuongThuc == "COD")
+                            {
+                                <i class="bi bi-cash-stack"></i>
+
+                                <span>Thanh toán khi nhận hàng</span>
+                            }
+                            else
+                            {
+                                <i class="bi bi-credit-card"></i>
+
+                                <span>@donHang.PhuongThuc</span>
+                            }
+
+                        </div>
+
+                        <span class="myorders-payment-status @donHang.ThanhToanCss">
+
+                            @if (donHang.DaThanhToan)
+                            {
+                                <i class="bi bi-check-circle-fill"></i>
+                            }
+                            else
+                            {
+                                <i class="bi bi-info-circle"></i>
+                            }
+
+                            @donHang.TrangThaiThanhToan
+
+                        </span>
+
+                    </div>
+
+
+                    <!-- TONG TIEN -->
+
+                    <div class="myorders-card-footer">
+
+                        <div class="myorders-summary">
+
+                            <span>
+
+                                @donHang.TongSoLuong sản phẩm
+
+                            </span>
+
+                            <div>
+
+                                Tổng thanh toán:
+
+                                <strong>
+
+                                    @donHang.TongThanhToan.ToString(
+                                        "N0", vi) đ
+
+                                </strong>
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- CAC NUT CHUC NANG -->
+
+                        <div class="myorders-actions">
+
+                            <a asp-controller="DonHangCuaToi"
+                               asp-action="Details"
+                               asp-route-id="@donHang.MaDonHang"
+                               class="myorders-btn-outline">
+
+                                <i class="bi bi-eye"></i>
+                                Xem chi tiết
+
+                            </a>
+
+                            @if (donHang.CoTheTheoDoi)
+                            {
+                                <a asp-controller="DonHangCuaToi"
+                                   asp-action="Tracking"
+                                   asp-route-id="@donHang.MaDonHang"
+                                   class="myorders-btn-outline">
+
+                                    <i class="bi bi-truck"></i>
+                                    Theo dõi đơn hàng
+
+                                </a>
+                            }
+
+                            @if (donHang.CoTheThanhToanPayPal)
+                            {
+                                <form asp-controller="DonHangCuaToi"
+                                      asp-action="TiepTucThanhToan"
+                                      asp-antiforgery="true"
+                                      method="post"
+                                      class="myorders-paypal-form">
+
+                                    <input type="hidden"
+                                           name="id"
+                                           value="@donHang.MaDonHang" />
+
+                                    <button type="submit"
+                                            class="myorders-btn-paypal">
+
+                                        <i class="bi bi-paypal"></i>
+
+                                        Tiếp tục thanh toán
+
+                                    </button>
+
+                                </form>
+                            }
+
+                        </div>
+
+                    </div>
+
+                </article>
+            }
+
+        </div>
+    }
+
+
+    <!-- ======================================
+         8. PHAN TRANG
+         ====================================== -->
+    @if (Model.TongSoTrang > 1)
+    {
+        <nav class="myorders-pagination"
+             aria-label="Phân trang đơn hàng">
+
+            @if (Model.TrangHienTai > 1)
+            {
+                <a asp-action="Index"
+                   asp-route-keyword="@Model.Keyword"
+                   asp-route-maTrangThai="@Model.MaTrangThai"
+                   asp-route-page="@(Model.TrangHienTai - 1)"
+                   class="myorders-page-link"
+                   aria-label="Trang trước">
+
+                    <i class="bi bi-chevron-left"></i>
+
+                </a>
+            }
+            else
+            {
+                <span class="myorders-page-link disabled">
+                    <i class="bi bi-chevron-left"></i>
+                </span>
+            }
+
+            @if (trangBatDau > 1)
+            {
+                <a asp-action="Index"
+                   asp-route-keyword="@Model.Keyword"
+                   asp-route-maTrangThai="@Model.MaTrangThai"
+                   asp-route-page="1"
+                   class="myorders-page-link">
+
+                    1
+
+                </a>
+
+                @if (trangBatDau > 2)
+                {
+                    <span>...</span>
+                }
+            }
+
+            @for (int i = trangBatDau;
+                  i <= trangKetThuc;
+                  i++)
+            {
+                @if (i == Model.TrangHienTai)
+                {
+                    <span class="myorders-page-link active"
+                          aria-current="page">
+
+                        @i
+
+                    </span>
+                }
+                else
+                {
+                    <a asp-action="Index"
+                       asp-route-keyword="@Model.Keyword"
+                       asp-route-maTrangThai="@Model.MaTrangThai"
+                       asp-route-page="@i"
+                       class="myorders-page-link">
+
+                        @i
+
+                    </a>
+                }
+            }
+
+            @if (trangKetThuc < Model.TongSoTrang)
+            {
+                @if (trangKetThuc < Model.TongSoTrang - 1)
+                {
+                    <span>...</span>
+                }
+
+                <a asp-action="Index"
+                   asp-route-keyword="@Model.Keyword"
+                   asp-route-maTrangThai="@Model.MaTrangThai"
+                   asp-route-page="@Model.TongSoTrang"
+                   class="myorders-page-link">
+
+                    @Model.TongSoTrang
+
+                </a>
+            }
+
+            @if (Model.TrangHienTai < Model.TongSoTrang)
+            {
+                <a asp-action="Index"
+                   asp-route-keyword="@Model.Keyword"
+                   asp-route-maTrangThai="@Model.MaTrangThai"
+                   asp-route-page="@(Model.TrangHienTai + 1)"
+                   class="myorders-page-link"
+                   aria-label="Trang tiếp theo">
+
+                    <i class="bi bi-chevron-right"></i>
+
+                </a>
+            }
+            else
+            {
+                <span class="myorders-page-link disabled">
+                    <i class="bi bi-chevron-right"></i>
+                </span>
+            }
+
+        </nav>
+
+        <div class="myorders-page-info">
+
+            Trang @Model.TrangHienTai
+            / @Model.TongSoTrang
+
+        </div>
+    }
+
+</div>
+
+<!-- POPUP DANH GIA SAN PHAM -->
+@await Html.PartialAsync(
+    "~/Views/Shared/_DanhGiaModal.cshtml"
+)

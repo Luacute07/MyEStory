@@ -1,0 +1,589 @@
+﻿@model MyEStory.Models.ViewModels.YeuThichViewModel
+@using System.Globalization
+
+@{
+    ViewData["Title"] = "Sản phẩm yêu thích";
+    Layout = "~/Views/Shared/_StoreLayout.cshtml";
+
+    var vi = CultureInfo.GetCultureInfo("vi-VN");
+
+    string Tien(decimal value)
+        => value.ToString("N0", vi) + " đ";
+
+    var danhSachSapXep = new[]
+    {
+        new { Value = "moi-nhat", Text = "Mới thêm gần đây" },
+        new { Value = "cu-nhat", Text = "Cũ nhất" },
+        new { Value = "gia-tang", Text = "Giá thấp đến cao" },
+        new { Value = "gia-giam", Text = "Giá cao đến thấp" },
+        new { Value = "ten-az", Text = "Tên A - Z" },
+        new { Value = "ten-za", Text = "Tên Z - A" }
+    };
+}
+
+<div class="wishlist-page"
+     data-update-url="@Url.Action("CapNhatTrangThai", "YeuThich")"
+     data-cart-url="@Url.Action("Add", "Cart")"
+     data-cart-index="@Url.Action("Index", "Cart")">
+
+    <!-- ANTIFORGERY TOKEN -->
+    <div id="wishlistToken" hidden>
+        @Html.AntiForgeryToken()
+    </div>
+
+    <!-- BREADCRUMB -->
+    <nav class="wishlist-breadcrumb">
+
+        <a asp-controller="Home"
+           asp-action="Index">
+            <i class="bi bi-house-door"></i>
+            Trang chủ
+        </a>
+
+        <i class="bi bi-chevron-right"></i>
+
+        <span>Sản phẩm yêu thích</span>
+
+    </nav>
+
+    <!-- TIEU DE -->
+    <div class="wishlist-heading">
+
+        <div>
+            <h1>
+                <i class="bi bi-heart-fill"></i>
+                Sản phẩm yêu thích
+            </h1>
+
+            <p>
+                Lưu lại những sản phẩm bạn yêu thích
+                để mua sắm sau.
+            </p>
+        </div>
+
+        <a asp-controller="CuaHang"
+           asp-action="Index"
+           class="wishlist-btn wishlist-btn-outline">
+
+            <i class="bi bi-arrow-left"></i>
+            Tiếp tục mua sắm
+
+        </a>
+
+    </div>
+
+    <!-- THONG KE -->
+    <div class="wishlist-stats">
+
+        <div class="wishlist-stat-card">
+            <div class="wishlist-stat-icon wishlist-icon-red">
+                <i class="bi bi-heart-fill"></i>
+            </div>
+
+            <div>
+                <span>Tổng yêu thích</span>
+                <strong id="wishlistTotal">
+                    @Model.TongYeuThich
+                </strong>
+            </div>
+        </div>
+
+        <div class="wishlist-stat-card">
+            <div class="wishlist-stat-icon wishlist-icon-green">
+                <i class="bi bi-box-seam"></i>
+            </div>
+
+            <div>
+                <span>Còn hàng</span>
+                <strong>@Model.TongConHang</strong>
+            </div>
+        </div>
+
+        <div class="wishlist-stat-card">
+            <div class="wishlist-stat-icon wishlist-icon-orange">
+                <i class="bi bi-exclamation-circle"></i>
+            </div>
+
+            <div>
+                <span>Hết hàng</span>
+                <strong>@Model.TongHetHang</strong>
+            </div>
+        </div>
+
+        <div class="wishlist-stat-card">
+            <div class="wishlist-stat-icon wishlist-icon-purple">
+                <i class="bi bi-tags"></i>
+            </div>
+
+            <div>
+                <span>Khuyến mãi</span>
+                <strong>@Model.TongKhuyenMai</strong>
+            </div>
+        </div>
+
+        <div class="wishlist-stat-card">
+            <div class="wishlist-stat-icon wishlist-icon-gray">
+                <i class="bi bi-slash-circle"></i>
+            </div>
+
+            <div>
+                <span>Ngừng bán</span>
+                <strong>@Model.TongNgungBan</strong>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- TIM KIEM VA SAP XEP -->
+    <form asp-controller="YeuThich"
+          asp-action="Index"
+          method="get"
+          class="wishlist-filter">
+
+        <div class="wishlist-search">
+
+            <i class="bi bi-search"></i>
+
+            <input type="text"
+                   name="keyword"
+                   value="@Model.Keyword"
+                   placeholder="Tìm sản phẩm yêu thích..."
+                   maxlength="150"
+                   aria-label="Tìm sản phẩm yêu thích" />
+
+        </div>
+
+        <div class="wishlist-sort">
+
+            <label for="wishlistSort">
+                Sắp xếp:
+            </label>
+
+            <select name="sapXep"
+                    id="wishlistSort">
+
+                @foreach (var item in danhSachSapXep)
+                {
+                    <option value="@item.Value"
+                            selected="@(Model.SapXep == item.Value ? "selected" : null)">
+                        @item.Text
+                    </option>
+                }
+
+            </select>
+
+        </div>
+
+        <button type="submit"
+                class="wishlist-btn wishlist-btn-primary">
+
+            <i class="bi bi-search"></i>
+            Tìm kiếm
+
+        </button>
+
+        <a asp-controller="YeuThich"
+           asp-action="Index"
+           class="wishlist-btn wishlist-btn-outline">
+
+            <i class="bi bi-arrow-clockwise"></i>
+            Đặt lại
+
+        </a>
+
+    </form>
+
+    <!-- SO LUONG KET QUA -->
+    <div class="wishlist-result">
+
+        <span>
+            Tìm thấy
+            <strong>@Model.TongKetQua</strong>
+            sản phẩm
+        </span>
+
+        @if (!string.IsNullOrWhiteSpace(Model.Keyword))
+        {
+            <span>
+                Từ khóa:
+                <strong>@Model.Keyword</strong>
+            </span>
+        }
+
+    </div>
+
+    <!-- DANH SACH TRONG -->
+    @if (!Model.CoSanPham)
+    {
+        <div class="wishlist-empty">
+
+            <div class="wishlist-empty-icon">
+                <i class="bi bi-heart"></i>
+            </div>
+
+            @if (Model.TongYeuThich == 0)
+            {
+                <h2>Chưa có sản phẩm yêu thích</h2>
+
+                <p>
+                    Hãy khám phá cửa hàng và lưu lại
+                    những sản phẩm bạn yêu thích nhé!
+                </p>
+
+                <a asp-controller="CuaHang"
+                   asp-action="Index"
+                   class="wishlist-btn wishlist-btn-primary">
+
+                    <i class="bi bi-bag"></i>
+                    Khám phá sản phẩm
+
+                </a>
+            }
+            else
+            {
+                <h2>Không tìm thấy sản phẩm</h2>
+
+                <p>
+                    Hãy thử tìm kiếm bằng từ khóa khác.
+                </p>
+
+                <a asp-controller="YeuThich"
+                   asp-action="Index"
+                   class="wishlist-btn wishlist-btn-primary">
+
+                    Xem tất cả sản phẩm yêu thích
+
+                </a>
+            }
+
+        </div>
+    }
+    else
+    {
+        <!-- DANH SACH SAN PHAM -->
+        <div class="wishlist-products">
+
+            @foreach (var sp in Model.SanPhams)
+            {
+                var imageUrl = string.IsNullOrWhiteSpace(sp.HinhAnh)
+                    ? ""
+                    : Url.Content(sp.HinhAnh);
+
+                <article class="wishlist-product-card"
+                         data-product-id="@sp.MaSanPham">
+
+                    <!-- HINH ANH -->
+                    <div class="wishlist-product-image">
+
+                        @if (sp.DangBan)
+                        {
+                            <a asp-controller="CuaHang"
+                               asp-action="Details"
+                               asp-route-id="@sp.MaSanPham"
+                               class="wishlist-image-link">
+
+                                @if (!string.IsNullOrWhiteSpace(imageUrl))
+                                {
+                                    <img src="@imageUrl"
+                                         alt="@sp.TenSanPham"
+                                         loading="lazy"
+                                         class="wishlist-image" />
+                                }
+                                else
+                                {
+                                    <i class="bi bi-image wishlist-placeholder"></i>
+                                }
+
+                            </a>
+                        }
+                        else
+                        {
+                            <div class="wishlist-image-link">
+
+                                @if (!string.IsNullOrWhiteSpace(imageUrl))
+                                {
+                                    <img src="@imageUrl"
+                                         alt="@sp.TenSanPham"
+                                         loading="lazy"
+                                         class="wishlist-image" />
+                                }
+                                else
+                                {
+                                    <i class="bi bi-image wishlist-placeholder"></i>
+                                }
+
+                            </div>
+                        }
+
+                        @if (sp.CoKhuyenMai && sp.DangBan)
+                        {
+                            <span class="wishlist-discount">
+                                -@sp.PhanTramGiam%
+                            </span>
+                        }
+
+                    </div>
+
+                    <!-- THONG TIN SAN PHAM -->
+                    <div class="wishlist-product-info">
+
+                        <span class="wishlist-category">
+                            @sp.TenDanhMuc
+                        </span>
+
+                        @if (sp.DangBan)
+                        {
+                            <a asp-controller="CuaHang"
+                               asp-action="Details"
+                               asp-route-id="@sp.MaSanPham"
+                               class="wishlist-product-name">
+
+                                @sp.TenSanPham
+
+                            </a>
+                        }
+                        else
+                        {
+                            <span class="wishlist-product-name">
+                                @sp.TenSanPham
+                            </span>
+                        }
+
+                        <div class="wishlist-prices">
+
+                            <strong class="wishlist-price">
+                                @Tien(sp.GiaBan)
+                            </strong>
+
+                            @if (sp.CoKhuyenMai)
+                            {
+                                <del class="wishlist-old-price">
+                                    @Tien(sp.DonGia)
+                                </del>
+                            }
+
+                        </div>
+
+                        @if (sp.CoKhuyenMai && sp.DangBan)
+                        {
+                            <div class="wishlist-saving">
+
+                                <i class="bi bi-tag"></i>
+
+                                Tiết kiệm
+                                @Tien(sp.TienTietKiem)
+
+                            </div>
+                        }
+
+                        <div class="wishlist-product-meta">
+
+                            <span class="wishlist-status @sp.TrangThaiCss">
+
+                                <i class="bi bi-circle-fill"></i>
+                                @sp.TenTrangThai
+
+                            </span>
+
+                            @if (sp.DangBan)
+                            {
+                                <span class="wishlist-stock">
+                                    Tồn kho: @sp.SoLuongTon
+                                </span>
+                            }
+
+                        </div>
+
+                        <div class="wishlist-added-date">
+
+                            <i class="bi bi-clock"></i>
+
+                            Đã lưu:
+                            @sp.NgayThem.ToString("dd/MM/yyyy HH:mm")
+
+                        </div>
+
+                    </div>
+
+                    <!-- CAC NUT THAO TAC -->
+                    <div class="wishlist-product-actions">
+
+                        @if (sp.CoTheMua)
+                        {
+                            <button type="button"
+                                    class="wishlist-btn wishlist-btn-primary wishlist-add-cart"
+                                    data-product-id="@sp.MaSanPham"
+                                    data-buy-now="false">
+
+                                <i class="bi bi-cart-plus"></i>
+                                Thêm vào giỏ hàng
+
+                            </button>
+
+                            <button type="button"
+                                    class="wishlist-btn wishlist-btn-outline wishlist-add-cart"
+                                    data-product-id="@sp.MaSanPham"
+                                    data-buy-now="true">
+
+                                <i class="bi bi-lightning-charge"></i>
+                                Mua ngay
+
+                            </button>
+                        }
+                        else
+                        {
+                            <button type="button"
+                                    class="wishlist-btn wishlist-btn-disabled"
+                                    disabled>
+
+                                <i class="bi bi-cart-x"></i>
+
+                                @(sp.DangBan
+                                    ? "Tạm hết hàng"
+                                    : "Ngừng kinh doanh")
+
+                            </button>
+                        }
+
+                        <button type="button"
+                                class="wishlist-btn wishlist-btn-remove"
+                                data-product-id="@sp.MaSanPham"
+                                data-product-name="@sp.TenSanPham">
+
+                            <i class="bi bi-heartbreak"></i>
+                            Bỏ yêu thích
+
+                        </button>
+
+                    </div>
+
+                </article>
+            }
+
+        </div>
+
+        <!-- PHAN TRANG -->
+        @if (Model.TongSoTrang > 1)
+        {
+            var trangBatDau = Math.Max(
+                1,
+                Model.TrangHienTai - 2);
+
+            var trangKetThuc = Math.Min(
+                Model.TongSoTrang,
+                Model.TrangHienTai + 2);
+
+            <nav class="wishlist-pagination"
+                 aria-label="Phân trang sản phẩm yêu thích">
+
+                @if (Model.TrangHienTai > 1)
+                {
+                    <a asp-controller="YeuThich"
+                       asp-action="Index"
+                       asp-route-keyword="@Model.Keyword"
+                       asp-route-sapXep="@Model.SapXep"
+                       asp-route-page="@(Model.TrangHienTai - 1)"
+                       aria-label="Trang trước">
+
+                        <i class="bi bi-chevron-left"></i>
+
+                    </a>
+                }
+
+                @for (int i = trangBatDau;
+                      i <= trangKetThuc;
+                      i++)
+                {
+                    <a asp-controller="YeuThich"
+                       asp-action="Index"
+                       asp-route-keyword="@Model.Keyword"
+                       asp-route-sapXep="@Model.SapXep"
+                       asp-route-page="@i"
+                       class="@(i == Model.TrangHienTai ? "active" : "")">
+
+                        @i
+
+                    </a>
+                }
+
+                @if (Model.TrangHienTai < Model.TongSoTrang)
+                {
+                    <a asp-controller="YeuThich"
+                       asp-action="Index"
+                       asp-route-keyword="@Model.Keyword"
+                       asp-route-sapXep="@Model.SapXep"
+                       asp-route-page="@(Model.TrangHienTai + 1)"
+                       aria-label="Trang sau">
+
+                        <i class="bi bi-chevron-right"></i>
+
+                    </a>
+                }
+
+            </nav>
+        }
+    }
+
+    <!-- HOP THOAI XAC NHAN XOA -->
+    <div class="wishlist-modal"
+         id="wishlistRemoveModal"
+         role="dialog"
+         aria-modal="true"
+         aria-labelledby="wishlistModalTitle"
+         hidden>
+
+        <div class="wishlist-modal-content">
+
+            <div class="wishlist-modal-icon">
+                <i class="bi bi-heartbreak"></i>
+            </div>
+
+            <h3 id="wishlistModalTitle">
+                Bỏ yêu thích sản phẩm?
+            </h3>
+
+            <p>
+                Bạn có muốn xóa
+                <strong id="wishlistRemoveName"></strong>
+                khỏi danh sách yêu thích không?
+            </p>
+
+            <div class="wishlist-modal-actions">
+
+                <button type="button"
+                        id="wishlistCancelRemove"
+                        class="wishlist-btn wishlist-btn-outline">
+
+                    Giữ lại
+
+                </button>
+
+                <button type="button"
+                        id="wishlistConfirmRemove"
+                        class="wishlist-btn wishlist-btn-danger">
+
+                    <i class="bi bi-trash"></i>
+                    Bỏ yêu thích
+
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- THONG BAO -->
+    <div id="wishlistToast"
+         class="wishlist-toast"
+         role="status"
+         aria-live="polite">
+
+        <i id="wishlistToastIcon"
+           class="bi bi-check-circle-fill"></i>
+
+        <span id="wishlistToastMessage"></span>
+
+    </div>
+
+</div>

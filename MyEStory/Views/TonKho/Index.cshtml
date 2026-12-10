@@ -1,0 +1,416 @@
+﻿@using System.Linq
+@using Microsoft.AspNetCore.Mvc.Rendering
+@model IEnumerable<MyEStory.Models.ViewModels.TonKhoViewModel>
+
+@{
+    ViewData["Title"] = "Quản lý tồn kho";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+
+    int stt = 1;
+    string? trangThai = ViewBag.TrangThai;
+
+    decimal giaTriTonKho =
+        Convert.ToDecimal(ViewBag.GiaTriTonKho ?? 0);
+}
+
+<div class="admin-page-heading">
+
+    <div>
+        <h1 class="admin-page-title">
+            Quản lý tồn kho
+        </h1>
+
+        <p class="admin-page-subtitle">
+            Theo dõi và quản lý hàng hóa trong kho MYEStore
+        </p>
+    </div>
+
+</div>
+
+<!-- THONG BAO -->
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">
+        <i class="bi bi-check-circle"></i>
+        @TempData["Success"]
+    </div>
+}
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">
+        <i class="bi bi-exclamation-circle"></i>
+        @TempData["Error"]
+    </div>
+}
+
+<!-- THONG KE TON KHO -->
+
+<div class="row g-3 mb-4">
+
+    <div class="col-xl-3 col-md-6">
+
+        <div class="tk-stat-card">
+
+            <div class="tk-stat-icon tk-green">
+                <i class="bi bi-boxes"></i>
+            </div>
+
+            <div>
+                <span>Tổng hàng tồn kho</span>
+                <h3>@ViewBag.TongSoLuongTon</h3>
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="col-xl-3 col-md-6">
+
+        <div class="tk-stat-card">
+
+            <div class="tk-stat-icon tk-blue">
+                <i class="bi bi-box-seam"></i>
+            </div>
+
+            <div>
+                <span>Còn hàng</span>
+                <h3>@ViewBag.ConHang</h3>
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="col-xl-3 col-md-6">
+
+        <div class="tk-stat-card">
+
+            <div class="tk-stat-icon tk-yellow">
+                <i class="bi bi-exclamation-triangle"></i>
+            </div>
+
+            <div>
+                <span>Sắp hết hàng</span>
+                <h3>@ViewBag.SapHetHang</h3>
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="col-xl-3 col-md-6">
+
+        <div class="tk-stat-card">
+
+            <div class="tk-stat-icon tk-red">
+                <i class="bi bi-x-circle"></i>
+            </div>
+
+            <div>
+                <span>Hết hàng</span>
+                <h3>@ViewBag.HetHang</h3>
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- GIA TRI TON KHO -->
+
+<div class="tk-value-card mb-4">
+
+    <div>
+
+        <span>
+            Giá trị tồn kho theo giá bán niêm yết
+        </span>
+
+        <h2>@giaTriTonKho.ToString("N0") đ</h2>
+
+        <small>
+            Tổng số lượng hàng tồn nhân với đơn giá
+        </small>
+
+    </div>
+
+    <i class="bi bi-cash-stack"></i>
+
+</div>
+
+<!-- DANH SACH TON KHO -->
+
+<div class="tk-card">
+
+    <!-- TIM KIEM VA BO LOC -->
+
+    <form asp-action="Index"
+          method="get"
+          class="row g-3 mb-4">
+
+        <div class="col-xl-4 col-md-6">
+
+            <input type="search"
+                   name="keyword"
+                   value="@ViewBag.Keyword"
+                   class="form-control"
+                   placeholder="Tìm kiếm tên sản phẩm..." />
+
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+
+            <select name="maDanhMuc"
+                    asp-items="@(ViewBag.DanhSachDanhMuc as SelectList)"
+                    class="form-select">
+
+                <option value="">
+                    Tất cả danh mục
+                </option>
+
+            </select>
+
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+
+            <select name="trangThai"
+                    class="form-select">
+
+                <option value="">
+                    Tất cả trạng thái
+                </option>
+
+                <option value="conhang"
+                        selected="@(trangThai == "conhang")">
+                    Còn hàng
+                </option>
+
+                <option value="saphet"
+                        selected="@(trangThai == "saphet")">
+                    Sắp hết hàng
+                </option>
+
+                <option value="hethang"
+                        selected="@(trangThai == "hethang")">
+                    Hết hàng
+                </option>
+
+            </select>
+
+        </div>
+
+        <div class="col-xl-2 col-md-6 d-flex gap-2">
+
+            <button type="submit"
+                    class="admin-btn-primary">
+
+                <i class="bi bi-search"></i>
+
+            </button>
+
+            <a asp-action="Index"
+               class="btn btn-outline-secondary"
+               title="Làm mới">
+
+                <i class="bi bi-arrow-clockwise"></i>
+
+            </a>
+
+        </div>
+
+    </form>
+
+    <!-- BANG TON KHO -->
+
+    <div class="table-responsive">
+
+        <table class="table tk-table align-middle">
+
+            <thead>
+
+                <tr>
+                    <th>STT</th>
+                    <th>Sản phẩm</th>
+                    <th>Danh mục</th>
+                    <th>Đơn giá</th>
+                    <th>Số lượng tồn</th>
+                    <th>Trạng thái</th>
+                    <th>Cập nhật gần nhất</th>
+                    <th>Thao tác</th>
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                @if (!Model.Any())
+                {
+                    <tr>
+
+                        <td colspan="8"
+                            class="text-center py-5 text-muted">
+
+                            <i class="bi bi-box-seam fs-1"></i>
+
+                            <p class="mt-2">
+                                Không tìm thấy sản phẩm.
+                            </p>
+
+                        </td>
+
+                    </tr>
+                }
+                else
+                {
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+
+                            <td>@(stt++)</td>
+
+                            <td>
+
+                                <div class="tk-product">
+
+                                    @if (!string.IsNullOrEmpty(item.HinhAnh))
+                                    {
+                                        <img src="@Url.Content(item.HinhAnh)"
+                                             alt="@item.TenSanPham"
+                                             class="tk-product-image" />
+                                    }
+                                    else
+                                    {
+                                        <div class="tk-no-image">
+
+                                            <i class="bi bi-image"></i>
+
+                                        </div>
+                                    }
+
+                                    <div>
+
+                                        <strong>
+                                            @item.TenSanPham
+                                        </strong>
+
+                                        <small class="d-block text-muted">
+                                            SP#@item.MaSanPham
+                                        </small>
+
+                                        @if (!item.TrangThaiSanPham)
+                                        {
+                                            <small class="text-danger">
+                                                Ngừng kinh doanh
+                                            </small>
+                                        }
+
+                                    </div>
+
+                                </div>
+
+                            </td>
+
+                            <td>@item.TenDanhMuc</td>
+
+                            <td class="text-nowrap">
+
+                                @item.DonGia.ToString("N0") đ
+
+                            </td>
+
+                            <td>
+
+                                <span class="tk-quantity @item.MauTrangThai">
+
+                                    @item.SoLuongTon
+
+                                </span>
+
+                            </td>
+
+                            <td>
+
+                                <span class="tk-status @item.MauTrangThai">
+
+                                    @item.TrangThaiTonKho
+
+                                </span>
+
+                            </td>
+
+                            <td class="text-nowrap">
+
+                                @if (item.NgayCapNhat.HasValue)
+                                {
+                                    @item.NgayCapNhat.Value.ToString("dd/MM/yyyy")
+
+                                    <small class="d-block text-muted">
+
+                                        @item.NgayCapNhat.Value.ToString("HH:mm:ss")
+
+                                    </small>
+                                }
+                                else
+                                {
+                                    <span class="text-muted">
+                                        Chưa cập nhật
+                                    </span>
+                                }
+
+                            </td>
+
+                            <td>
+
+                                <div class="tk-actions">
+
+                                    <a asp-action="NhapHang"
+                                       asp-route-id="@item.MaSanPham"
+                                       class="tk-action tk-green"
+                                       title="Nhập thêm hàng">
+
+                                        <i class="bi bi-box-arrow-in-down"></i>
+
+                                    </a>
+
+                                    <a asp-action="Edit"
+                                       asp-route-id="@item.MaSanPham"
+                                       class="tk-action tk-blue"
+                                       title="Điều chỉnh tồn kho">
+
+                                        <i class="bi bi-pencil-square"></i>
+
+                                    </a>
+
+                                    <a asp-action="Details"
+                                       asp-route-id="@item.MaSanPham"
+                                       class="tk-action tk-purple"
+                                       title="Xem chi tiết">
+
+                                        <i class="bi bi-eye"></i>
+
+                                    </a>
+
+                                </div>
+
+                            </td>
+
+                        </tr>
+                    }
+                }
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    <div class="text-muted mt-3">
+
+        Hiển thị: @Model.Count() / @ViewBag.TongSanPham sản phẩm
+
+    </div>
+
+</div>

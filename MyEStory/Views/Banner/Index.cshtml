@@ -1,0 +1,462 @@
+﻿@using System.Linq
+@model IEnumerable<MyEStory.Models.ViewModels.BannerViewModel>
+
+@{
+    ViewData["Title"] = "Quản lý Banner";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+
+    int stt = 1;
+    string? trangThai = ViewBag.TrangThai;
+}
+
+<div class="admin-page-heading">
+
+    <div>
+        <h1 class="admin-page-title">
+            Quản lý Banner
+        </h1>
+
+        <p class="admin-page-subtitle">
+            Quản lý hình ảnh quảng cáo trang chủ MYEStore
+        </p>
+    </div>
+
+    <a asp-action="Create"
+       class="btn admin-btn-primary">
+
+        <i class="bi bi-plus-circle"></i>
+        Thêm Banner
+
+    </a>
+
+</div>
+
+<!-- THONG BAO -->
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show">
+
+        <i class="bi bi-check-circle me-2"></i>
+        @TempData["Success"]
+
+        <button type="button"
+                class="btn-close"
+                data-bs-dismiss="alert">
+        </button>
+
+    </div>
+}
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show">
+
+        <i class="bi bi-exclamation-circle me-2"></i>
+        @TempData["Error"]
+
+        <button type="button"
+                class="btn-close"
+                data-bs-dismiss="alert">
+        </button>
+
+    </div>
+}
+
+<!-- THONG KE -->
+
+<div class="row row-cols-2 row-cols-md-3 row-cols-xl-5 g-3 mb-4">
+
+    <div class="col">
+        <div class="bn-stat-card">
+
+            <div class="bn-stat-icon bn-green">
+                <i class="bi bi-images"></i>
+            </div>
+
+            <span>Tổng Banner</span>
+            <h3>@ViewBag.TongBanner</h3>
+
+        </div>
+    </div>
+
+    <div class="col">
+        <div class="bn-stat-card">
+
+            <div class="bn-stat-icon bn-green">
+                <i class="bi bi-eye"></i>
+            </div>
+
+            <span>Đang hiển thị</span>
+            <h3>@ViewBag.DangHienThi</h3>
+
+        </div>
+    </div>
+
+    <div class="col">
+        <div class="bn-stat-card">
+
+            <div class="bn-stat-icon bn-gray">
+                <i class="bi bi-eye-slash"></i>
+            </div>
+
+            <span>Đang ẩn</span>
+            <h3>@ViewBag.DangAn</h3>
+
+        </div>
+    </div>
+
+    <div class="col">
+        <div class="bn-stat-card">
+
+            <div class="bn-stat-icon bn-blue">
+                <i class="bi bi-calendar-event"></i>
+            </div>
+
+            <span>Chưa bắt đầu</span>
+            <h3>@ViewBag.ChuaBatDau</h3>
+
+        </div>
+    </div>
+
+    <div class="col">
+        <div class="bn-stat-card">
+
+            <div class="bn-stat-icon bn-red">
+                <i class="bi bi-clock-history"></i>
+            </div>
+
+            <span>Đã hết hạn</span>
+            <h3>@ViewBag.DaHetHan</h3>
+
+        </div>
+    </div>
+
+</div>
+
+<!-- TIM KIEM VA BO LOC -->
+
+<div class="bn-card mb-4">
+
+    <h5 class="bn-card-title">
+
+        <i class="bi bi-funnel"></i>
+        Tìm kiếm và bộ lọc
+
+    </h5>
+
+    <form asp-action="Index" method="get">
+
+        <div class="row g-3 align-items-end">
+
+            <div class="col-lg-6">
+
+                <label class="form-label">
+                    Tìm kiếm Banner
+                </label>
+
+                <input type="text"
+                       name="keyword"
+                       value="@ViewBag.Keyword"
+                       class="form-control"
+                       placeholder="Nhập tiêu đề Banner..." />
+
+            </div>
+
+            <div class="col-lg-4">
+
+                <label class="form-label">
+                    Trạng thái
+                </label>
+
+                <select name="trangThai"
+                        class="form-select">
+
+                    <option value="">
+                        Tất cả trạng thái
+                    </option>
+
+                    <option value="hienthi"
+                            selected="@(trangThai == "hienthi")">
+                        Đang hiển thị
+                    </option>
+
+                    <option value="an"
+                            selected="@(trangThai == "an")">
+                        Đang ẩn
+                    </option>
+
+                    <option value="chuabatdau"
+                            selected="@(trangThai == "chuabatdau")">
+                        Chưa bắt đầu
+                    </option>
+
+                    <option value="hethan"
+                            selected="@(trangThai == "hethan")">
+                        Đã hết hạn
+                    </option>
+
+                </select>
+
+            </div>
+
+            <div class="col-lg-2">
+
+                <div class="d-flex gap-2">
+
+                    <button type="submit"
+                            class="btn admin-btn-primary flex-grow-1">
+
+                        <i class="bi bi-search"></i>
+                        Tìm
+
+                    </button>
+
+                    <a asp-action="Index"
+                       class="btn btn-outline-secondary"
+                       title="Làm mới">
+
+                        <i class="bi bi-arrow-clockwise"></i>
+
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </form>
+
+</div>
+
+<!-- DANH SACH BANNER -->
+
+<div class="bn-card">
+
+    <div class="d-flex justify-content-between
+        align-items-center mb-3">
+
+        <h5 class="bn-card-title mb-0">
+
+            <i class="bi bi-images"></i>
+            Danh sách Banner
+
+        </h5>
+
+        <span class="text-muted">
+            @Model.Count() kết quả
+        </span>
+
+    </div>
+
+    <div class="table-responsive">
+
+        <table class="table bn-table align-middle">
+
+            <thead>
+
+                <tr>
+                    <th>STT</th>
+                    <th>Hình ảnh</th>
+                    <th>Tiêu đề</th>
+                    <th>Thứ tự</th>
+                    <th>Thời gian</th>
+                    <th>Trạng thái</th>
+                    <th>Thao tác</th>
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                @if (!Model.Any())
+                {
+                    <tr>
+                        <td colspan="7">
+
+                            <div class="bn-empty">
+
+                                <i class="bi bi-images"></i>
+
+                                <h5>Không tìm thấy Banner</h5>
+
+                                <p>
+                                    Hãy thêm Banner hoặc thay đổi bộ lọc.
+                                </p>
+
+                                <a asp-action="Create"
+                                   class="btn admin-btn-primary">
+
+                                    Thêm Banner
+
+                                </a>
+
+                            </div>
+
+                        </td>
+                    </tr>
+                }
+
+                @foreach (var item in Model)
+                {
+                    <tr>
+
+                        <td>@(stt++)</td>
+
+                        <td>
+
+                            @if (!string.IsNullOrWhiteSpace(item.HinhAnh))
+                            {
+                                <img src="@Url.Content(item.HinhAnh)"
+                                     alt="@item.TieuDe"
+                                     class="bn-table-image"
+                                     loading="lazy" />
+                            }
+                            else
+                            {
+                                <div class="bn-no-image">
+
+                                    <i class="bi bi-image"></i>
+
+                                </div>
+                            }
+
+                        </td>
+
+                        <td>
+
+                            <strong class="bn-banner-title">
+                                @item.TieuDe
+                            </strong>
+
+                            <small class="d-block text-muted">
+                                BN#@item.MaBanner
+                            </small>
+
+                            @if (!string.IsNullOrWhiteSpace(item.LienKet))
+                            {
+                                <small class="bn-link-text"
+                                       title="@item.LienKet">
+
+                                    <i class="bi bi-link-45deg"></i>
+                                    @item.LienKet
+
+                                </small>
+                            }
+                            else
+                            {
+                                <small class="text-muted">
+                                    Không có liên kết
+                                </small>
+                            }
+
+                        </td>
+
+                        <td>
+
+                            <span class="bn-order">
+                                @item.ThuTu
+                            </span>
+
+                        </td>
+
+                        <td class="bn-date">
+
+                            <div>
+                                @item.NgayBatDau.ToString("dd/MM/yyyy HH:mm")
+                            </div>
+
+                            <small class="text-muted">
+                                đến
+                            </small>
+
+                            <div>
+                                @(item.NgayKetThuc.HasValue
+                                    ? item.NgayKetThuc.Value.ToString("dd/MM/yyyy HH:mm")
+                                    : "Không giới hạn")
+                            </div>
+
+                        </td>
+
+                        <td>
+
+                            <span class="bn-status @item.MauTrangThai">
+                                @item.TrangThaiHienThi
+                            </span>
+
+                        </td>
+
+                        <td>
+
+                            <div class="bn-actions">
+
+                                <a asp-action="Details"
+                                   asp-route-id="@item.MaBanner"
+                                   class="bn-action bn-action-view"
+                                   title="Xem chi tiết">
+
+                                    <i class="bi bi-eye"></i>
+
+                                </a>
+
+                                <a asp-action="Edit"
+                                   asp-route-id="@item.MaBanner"
+                                   class="bn-action bn-action-edit"
+                                   title="Chỉnh sửa">
+
+                                    <i class="bi bi-pencil-square"></i>
+
+                                </a>
+
+                                <form asp-action="ToggleStatus"
+                                      asp-route-id="@item.MaBanner"
+                                      method="post"
+                                      data-bn-confirm="@(item.TrangThai
+                                          ? "Bạn có muốn ẩn Banner này?"
+                                          : "Bạn có muốn kích hoạt Banner này?")">
+
+                                    @Html.AntiForgeryToken()
+
+                                    <button type="submit"
+                                            class="bn-action bn-action-toggle"
+                                            title="@(item.TrangThai ? "Ẩn Banner" : "Kích hoạt Banner")">
+
+                                        <i class="bi @(item.TrangThai
+                                            ? "bi-toggle-on"
+                                            : "bi-toggle-off")">
+                                        </i>
+
+                                    </button>
+
+                                </form>
+
+                                <a asp-action="Delete"
+                                   asp-route-id="@item.MaBanner"
+                                   class="bn-action bn-action-delete"
+                                   title="Xóa Banner">
+
+                                    <i class="bi bi-trash"></i>
+
+                                </a>
+
+                            </div>
+
+                        </td>
+
+                    </tr>
+                }
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    <div class="bn-table-footer">
+
+        Hiển thị @Model.Count() /
+        @ViewBag.TongBanner Banner
+
+    </div>
+
+</div>

@@ -1,0 +1,369 @@
+﻿@model IEnumerable<MyEStory.Models.Entities.SanPham>
+
+@{
+    ViewData["Title"] = "Quản lý sản phẩm";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+
+    int stt = 1;
+}
+
+<div class="admin-page-heading">
+
+    <div>
+        <h1 class="admin-page-title">
+            Quản lý sản phẩm
+        </h1>
+
+        <p class="admin-page-subtitle">
+            Quản lý sản phẩm và số lượng tồn kho
+        </p>
+    </div>
+
+    <a asp-action="Create"
+       class="admin-btn-primary">
+
+        <i class="bi bi-plus-lg"></i>
+        Thêm sản phẩm
+
+    </a>
+
+</div>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">
+        @TempData["Success"]
+    </div>
+}
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">
+        @TempData["Error"]
+    </div>
+}
+
+<!-- THỐNG KÊ -->
+
+<div class="admin-stat-grid">
+
+    <div class="admin-stat-card">
+
+        <div class="admin-stat-icon admin-icon-green">
+            <i class="bi bi-box-seam"></i>
+        </div>
+
+        <div>
+            <p>Tổng sản phẩm</p>
+            <h3>@ViewBag.TongSanPham</h3>
+        </div>
+
+    </div>
+
+    <div class="admin-stat-card">
+
+        <div class="admin-stat-icon admin-icon-blue">
+            <i class="bi bi-shop"></i>
+        </div>
+
+        <div>
+            <p>Đang kinh doanh</p>
+            <h3>@ViewBag.DangBan</h3>
+        </div>
+
+    </div>
+
+    <div class="admin-stat-card">
+
+        <div class="admin-stat-icon admin-icon-orange">
+            <i class="bi bi-exclamation-triangle"></i>
+        </div>
+
+        <div>
+            <p>Hết hàng</p>
+            <h3>@ViewBag.HetHang</h3>
+        </div>
+
+    </div>
+
+</div>
+
+<div class="admin-panel">
+
+    <!-- TÌM KIẾM -->
+
+    <form asp-action="Index"
+          method="get"
+          class="admin-filter">
+
+        <input type="text"
+               name="keyword"
+               value="@ViewBag.Keyword"
+               class="form-control"
+               placeholder="Nhập tên sản phẩm..." />
+
+        <select name="maDanhMuc"
+                asp-items="ViewBag.DanhSachDanhMuc"
+                class="form-select">
+
+            <option value="">
+                Tất cả danh mục
+            </option>
+
+        </select>
+
+        <select name="trangThai"
+                class="form-select">
+
+            <option value="">
+                Tất cả trạng thái
+            </option>
+
+            <option value="true"
+                    selected="@(ViewBag.TrangThai == true)">
+                Đang kinh doanh
+            </option>
+
+            <option value="false"
+                    selected="@(ViewBag.TrangThai == false)">
+                Ngừng kinh doanh
+            </option>
+
+        </select>
+
+        <button type="submit"
+                class="admin-btn-primary">
+
+            <i class="bi bi-search"></i>
+            Tìm kiếm
+
+        </button>
+
+        <a asp-action="Index"
+           class="btn btn-outline-secondary">
+            Làm mới
+        </a>
+
+    </form>
+
+    <!-- DANH SÁCH SẢN PHẨM -->
+
+    <div class="table-responsive">
+
+        <table class="table table-hover align-middle
+            admin-product-table">
+
+            <thead class="table-light">
+
+                <tr>
+                    <th>STT</th>
+                    <th>Hình ảnh</th>
+                    <th>Tên sản phẩm</th>
+                    <th>Danh mục</th>
+                    <th>Giá bán</th>
+                    <th>Tồn kho</th>
+                    <th>Trạng thái</th>
+                    <th>Thao tác</th>
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                @foreach (var item in Model)
+                {
+                    <tr>
+
+                        <td>@(stt++)</td>
+
+                        <td>
+
+                            @if (!string.IsNullOrEmpty(
+                                item.HinhAnh))
+                            {
+                                <img src="@item.HinhAnh"
+                                     class="admin-category-img"
+                                     alt="@item.TenSanPham" />
+                            }
+                            else
+                            {
+                                <div class="admin-no-image">
+                                    <i class="bi bi-image"></i>
+                                </div>
+                            }
+
+                        </td>
+
+                        <td>
+                            <strong>
+                                @item.TenSanPham
+                            </strong>
+                        </td>
+
+                        <td>
+                            @item.MaDanhMucNavigation.TenDanhMuc
+                        </td>
+
+                        <td>
+
+                            @if (item.GiaKhuyenMai.HasValue)
+                            {
+                                <div class="admin-price-sale">
+
+                                    @item.GiaKhuyenMai.Value.ToString("N0") đ
+
+                                </div>
+
+                                <div class="admin-price-old">
+
+                                    @item.DonGia.ToString("N0") đ
+
+                                </div>
+                            }
+                            else
+                            {
+                                <strong class="admin-price-sale">
+
+                                    @item.DonGia.ToString("N0") đ
+
+                                </strong>
+                            }
+
+                        </td>
+
+                        <td>
+
+                            @if ((item.TonKho?.SoLuongTon ?? 0) > 0)
+                            {
+                                <span class="admin-status-active">
+
+                                    @item.TonKho?.SoLuongTon
+
+                                </span>
+                            }
+                            else
+                            {
+                                <span class="admin-status-inactive">
+                                    Hết hàng
+                                </span>
+                            }
+
+                        </td>
+
+                        <td>
+
+                            @if (item.TrangThai)
+                            {
+                                <span class="admin-status-active">
+                                    Đang bán
+                                </span>
+                            }
+                            else
+                            {
+                                <span class="admin-status-inactive">
+                                    Ngừng bán
+                                </span>
+                            }
+
+                        </td>
+
+                        <td>
+
+                            <div class="admin-table-actions">
+
+                                <!-- CHI TIẾT -->
+
+                                <a asp-action="Details"
+                                   asp-route-id="@item.MaSanPham"
+                                   class="admin-action-view"
+                                   title="Xem chi tiết">
+
+                                    <i class="bi bi-eye"></i>
+
+                                </a>
+
+                                <!-- SỬA -->
+
+                                <a asp-action="Edit"
+                                   asp-route-id="@item.MaSanPham"
+                                   class="admin-action-edit"
+                                   title="Chỉnh sửa">
+
+                                    <i class="bi bi-pencil-square"></i>
+
+                                </a>
+
+                                <!-- ĐỔI TRẠNG THÁI -->
+
+                                <form asp-action="ToggleStatus"
+                                      asp-route-id="@item.MaSanPham"
+                                      method="post">
+
+                                    @Html.AntiForgeryToken()
+
+                                    <button type="submit"
+                                            class="admin-action-status"
+                                            title="Đổi trạng thái">
+
+                                        <i class="bi @(item.TrangThai
+                                            ? "bi-toggle-on"
+                                            : "bi-toggle-off")"></i>
+
+                                    </button>
+
+                                </form>
+
+                                <!-- XÓA -->
+
+                                <a asp-action="Delete"
+                                   asp-route-id="@item.MaSanPham"
+                                   class="admin-action-delete"
+                                   title="Xóa sản phẩm">
+
+                                    <i class="bi bi-trash"></i>
+
+                                </a>
+
+                            </div>
+
+                        </td>
+
+                    </tr>
+                }
+
+                @if (!Model.Any())
+                {
+                    <tr>
+
+                        <td colspan="8"
+                            class="text-center text-muted py-5">
+
+                            <i class="bi bi-box-seam fs-1"></i>
+
+                            <p class="mt-2">
+                                Chưa có sản phẩm nào.
+                            </p>
+
+                            <a asp-action="Create"
+                               class="admin-btn-primary">
+
+                                Thêm sản phẩm đầu tiên
+
+                            </a>
+
+                        </td>
+
+                    </tr>
+                }
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    <div class="text-muted">
+        Tổng cộng: @Model.Count() sản phẩm
+    </div>
+
+</div>

@@ -1,0 +1,408 @@
+﻿@using System.Linq
+@model MyEStory.Models.ViewModels.ChiTietMaGiamGiaViewModel
+
+@{
+    ViewData["Title"] = "Chi tiết mã giảm giá";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+
+    var voucher = Model.ThongTin;
+
+    int stt = 1;
+
+    var percent = voucher.SoLuong > 0
+        ? Math.Min(
+            100,
+            voucher.SoLuotDaSuDung * 100.0
+            / voucher.SoLuong)
+        : 0;
+}
+
+<div class="admin-page-heading">
+
+    <div>
+
+        <h1 class="admin-page-title">
+            Chi tiết mã giảm giá
+        </h1>
+
+        <p class="admin-page-subtitle">
+            Thông tin và lịch sử sử dụng voucher
+        </p>
+
+    </div>
+
+    <div class="d-flex gap-2">
+
+        <a asp-action="Index"
+           class="btn btn-outline-secondary">
+
+            <i class="bi bi-arrow-left"></i>
+            Quay lại
+
+        </a>
+
+        <a asp-action="Edit"
+           asp-route-id="@voucher.MaVoucher"
+           class="btn admin-btn-primary">
+
+            <i class="bi bi-pencil-square"></i>
+            Chỉnh sửa
+
+        </a>
+
+    </div>
+
+</div>
+
+<div class="row g-4 mb-4">
+
+    <div class="col-lg-4">
+
+        <div class="mg-card h-100">
+
+            <div class="mg-preview">
+
+                <div class="mg-preview-top">
+
+                    <i class="bi bi-ticket-perforated"></i>
+
+                    <small>MYESTORE VOUCHER</small>
+
+                    <h2>
+                        GIẢM @voucher.HienThiGiaTriGiam
+                    </h2>
+
+                    <strong>
+                        @voucher.TenMaGiamGia
+                    </strong>
+
+                </div>
+
+                <div class="mg-preview-bottom">
+
+                    <span class="mg-status @voucher.MauTrangThai">
+                        @voucher.TenTrangThai
+                    </span>
+
+                    <p class="mt-3 mb-2">
+
+                        Đơn tối thiểu:
+                        <strong>
+                            @voucher.DonHangToiThieu.ToString("N0") đ
+                        </strong>
+
+                    </p>
+
+                    @if (voucher.GiamToiDa.HasValue)
+                    {
+                        <p>
+
+                            Giảm tối đa:
+                            <strong>
+                                @voucher.GiamToiDa.Value.ToString("N0") đ
+                            </strong>
+
+                        </p>
+                    }
+
+                    <hr />
+
+                    <div class="d-flex justify-content-between mb-2">
+
+                        <span>Đã sử dụng</span>
+
+                        <strong>
+                            @voucher.SoLuotDaSuDung /
+                            @voucher.SoLuong
+                        </strong>
+
+                    </div>
+
+                    <progress class="mg-progress"
+                              max="100"
+                              value="@percent.ToString(System.Globalization.CultureInfo.InvariantCulture)">
+                    </progress>
+
+                    <small class="text-muted">
+                        Còn @voucher.SoLuongConLai lượt sử dụng
+                    </small>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="col-lg-8">
+
+        <div class="mg-card h-100">
+
+            <h5 class="mg-card-title">
+
+                <i class="bi bi-info-circle"></i>
+                Thông tin chi tiết
+
+            </h5>
+
+            <table class="table mg-detail-table">
+
+                <tr>
+                    <th>Mã voucher</th>
+                    <td>@voucher.MaVoucher</td>
+                </tr>
+
+                <tr>
+                    <th>Tên mã giảm giá</th>
+                    <td class="mg-price">
+                        @voucher.TenMaGiamGia
+                    </td>
+                </tr>
+
+                <tr>
+                    <th>Loại giảm giá</th>
+                    <td>@voucher.TenLoaiGiamGia</td>
+                </tr>
+
+                <tr>
+                    <th>Giá trị giảm</th>
+                    <td>@voucher.HienThiGiaTriGiam</td>
+                </tr>
+
+                <tr>
+                    <th>Giảm tối đa</th>
+                    <td>
+                        @(voucher.GiamToiDa.HasValue
+                            ? voucher.GiamToiDa.Value.ToString("N0") + " đ"
+                            : "Không áp dụng giới hạn")
+                    </td>
+                </tr>
+
+                <tr>
+                    <th>Đơn hàng tối thiểu</th>
+                    <td>
+                        @voucher.DonHangToiThieu.ToString("N0") đ
+                    </td>
+                </tr>
+
+                <tr>
+                    <th>Ngày bắt đầu</th>
+                    <td>
+                        @voucher.NgayBatDau.ToString("dd/MM/yyyy HH:mm:ss")
+                    </td>
+                </tr>
+
+                <tr>
+                    <th>Ngày kết thúc</th>
+                    <td>
+                        @voucher.NgayKetThuc.ToString("dd/MM/yyyy HH:mm:ss")
+                    </td>
+                </tr>
+
+                <tr>
+                    <th>Kích hoạt</th>
+                    <td>
+                        @(voucher.TrangThai ? "Đang bật" : "Đã tắt")
+                    </td>
+                </tr>
+
+                <tr>
+                    <th>Trạng thái thực tế</th>
+                    <td>
+
+                        <span class="mg-status @voucher.MauTrangThai">
+                            @voucher.TenTrangThai
+                        </span>
+
+                    </td>
+                </tr>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- THONG KE SU DUNG -->
+
+<div class="row g-3 mb-4">
+
+    <div class="col-md-3 col-6">
+
+        <div class="mg-stat-card">
+
+            <div class="mg-stat-icon mg-blue">
+                <i class="bi bi-ticket"></i>
+            </div>
+
+            <span>Tổng số lượt</span>
+            <h3>@voucher.SoLuong</h3>
+
+        </div>
+
+    </div>
+
+    <div class="col-md-3 col-6">
+
+        <div class="mg-stat-card">
+
+            <div class="mg-stat-icon mg-purple">
+                <i class="bi bi-check2-square"></i>
+            </div>
+
+            <span>Đã sử dụng</span>
+            <h3>@voucher.SoLuotDaSuDung</h3>
+
+        </div>
+
+    </div>
+
+    <div class="col-md-3 col-6">
+
+        <div class="mg-stat-card">
+
+            <div class="mg-stat-icon mg-green">
+                <i class="bi bi-box-seam"></i>
+            </div>
+
+            <span>Còn lại</span>
+            <h3>@voucher.SoLuongConLai</h3>
+
+        </div>
+
+    </div>
+
+    <div class="col-md-3 col-6">
+
+        <div class="mg-stat-card">
+
+            <div class="mg-stat-icon mg-red">
+                <i class="bi bi-cash-stack"></i>
+            </div>
+
+            <span>Tổng giảm trên đơn</span>
+
+            <h3 class="mg-money-stat">
+                @Model.TongTienDaGiam.ToString("N0") đ
+            </h3>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- LICH SU SU DUNG -->
+
+<div class="mg-card">
+
+    <h5 class="mg-card-title">
+
+        <i class="bi bi-clock-history"></i>
+        Lịch sử sử dụng mã giảm giá
+
+    </h5>
+
+    <div class="table-responsive">
+
+        <table class="table mg-table align-middle">
+
+            <thead>
+
+                <tr>
+                    <th>STT</th>
+                    <th>Khách hàng</th>
+                    <th>Mã đơn hàng</th>
+                    <th>Ngày sử dụng</th>
+                    <th>Tiền giảm</th>
+                    <th>Tổng thanh toán</th>
+                    <th>Chi tiết</th>
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                @if (!Model.LichSu.Any())
+                {
+                    <tr>
+                        <td colspan="7">
+
+                            <div class="mg-empty">
+
+                                <i class="bi bi-clock-history"></i>
+
+                                <h5>Chưa có lịch sử sử dụng</h5>
+
+                                <p>
+                                    Chưa có khách hàng sử dụng
+                                    mã giảm giá này.
+                                </p>
+
+                            </div>
+
+                        </td>
+                    </tr>
+                }
+
+                @foreach (var item in Model.LichSu)
+                {
+                    <tr>
+
+                        <td>@(stt++)</td>
+
+                        <td>
+
+                            <strong>@item.HoTen</strong>
+
+                            <small class="d-block text-muted">
+                                @item.Email
+                            </small>
+
+                        </td>
+
+                        <td>
+                            #@item.MaDonHang
+                        </td>
+
+                        <td>
+                            @item.NgaySuDung.ToString("dd/MM/yyyy HH:mm")
+                        </td>
+
+                        <td class="mg-price">
+                            @item.TienGiamGia.ToString("N0") đ
+                        </td>
+
+                        <td>
+                            @(item.TongThanhToan.HasValue
+                                ? item.TongThanhToan.Value.ToString("N0") + " đ"
+                                : "Chưa xác định")
+                        </td>
+
+                        <td>
+
+                            <a asp-controller="DonHang"
+                               asp-action="Details"
+                               asp-route-id="@item.MaDonHang"
+                               class="mg-action mg-action-view"
+                               title="Xem đơn hàng">
+
+                                <i class="bi bi-eye"></i>
+
+                            </a>
+
+                        </td>
+
+                    </tr>
+                }
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>

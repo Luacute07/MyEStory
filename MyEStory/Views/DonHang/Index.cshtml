@@ -1,0 +1,522 @@
+﻿@using System.Linq
+@using Microsoft.AspNetCore.Mvc.Rendering
+@model IEnumerable<MyEStory.Models.ViewModels.DonHangViewModel>
+
+@{
+    ViewData["Title"] = "Quản lý đơn hàng";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+
+    int stt = 1;
+
+    decimal giaTri = Convert.ToDecimal(
+        ViewBag.GiaTriDonHoanThanh ?? 0m);
+
+    var thongKe = new[]
+    {
+        new {
+            Ten = "Tổng đơn hàng",
+            GiaTri = Convert.ToInt32(ViewBag.TongDonHang ?? 0),
+            Icon = "bi-bag-check",
+            Mau = "dh-green"
+        },
+        new {
+            Ten = "Chờ xác nhận",
+            GiaTri = Convert.ToInt32(ViewBag.ChoXacNhan ?? 0),
+            Icon = "bi-clock-history",
+            Mau = "dh-yellow"
+        },
+        new {
+            Ten = "Đã xác nhận",
+            GiaTri = Convert.ToInt32(ViewBag.DaXacNhan ?? 0),
+            Icon = "bi-clipboard-check",
+            Mau = "dh-blue"
+        },
+        new {
+            Ten = "Đang chuẩn bị",
+            GiaTri = Convert.ToInt32(ViewBag.DangChuanBi ?? 0),
+            Icon = "bi-box-seam",
+            Mau = "dh-purple"
+        },
+        new {
+            Ten = "Đang giao hàng",
+            GiaTri = Convert.ToInt32(ViewBag.DangGiaoHang ?? 0),
+            Icon = "bi-truck",
+            Mau = "dh-cyan"
+        },
+        new {
+            Ten = "Hoàn thành",
+            GiaTri = Convert.ToInt32(ViewBag.HoanThanh ?? 0),
+            Icon = "bi-check-circle",
+            Mau = "dh-green"
+        },
+        new {
+            Ten = "Đã hủy",
+            GiaTri = Convert.ToInt32(ViewBag.DaHuy ?? 0),
+            Icon = "bi-x-circle",
+            Mau = "dh-red"
+        },
+        new {
+            Ten = "Đơn hàng hôm nay",
+            GiaTri = Convert.ToInt32(ViewBag.DonHangHomNay ?? 0),
+            Icon = "bi-calendar-check",
+            Mau = "dh-blue"
+        }
+    };
+}
+
+@functions {
+    public string MauTrangThai(string? trangThai)
+    {
+        return trangThai switch
+        {
+            "Chờ xác nhận" => "dh-yellow",
+            "Đã xác nhận" => "dh-blue",
+            "Đang chuẩn bị hàng" => "dh-purple",
+            "Đang giao hàng" => "dh-cyan",
+            "Hoàn thành" => "dh-green",
+            "Đã hủy" => "dh-red",
+            _ => "dh-gray"
+        };
+    }
+}
+
+<div class="dh-page">
+
+    <!-- TIEU DE -->
+
+    <div class="dh-heading">
+        <div>
+            <h1>Quản lý đơn hàng</h1>
+            <p>Theo dõi và xử lý đơn hàng của MYEStore</p>
+        </div>
+
+        <a asp-controller="DonHang"
+           asp-action="Index"
+           class="btn dh-btn-primary">
+
+            <i class="bi bi-arrow-clockwise"></i>
+            Làm mới
+        </a>
+    </div>
+
+    <!-- THONG BAO -->
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show">
+            <i class="bi bi-check-circle me-2"></i>
+            @TempData["Success"]
+
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert">
+            </button>
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show">
+            <i class="bi bi-exclamation-circle me-2"></i>
+            @TempData["Error"]
+
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert">
+            </button>
+        </div>
+    }
+
+    <!-- THONG KE -->
+
+    <div class="row g-3 mb-4">
+
+        @foreach (var item in thongKe)
+        {
+            <div class="col-6 col-md-4 col-xl-3">
+
+                <div class="dh-stat-card">
+
+                    <div class="dh-stat-icon @item.Mau">
+                        <i class="bi @item.Icon"></i>
+                    </div>
+
+                    <div>
+                        <div class="dh-stat-label">
+                            @item.Ten
+                        </div>
+
+                        <div class="dh-stat-number">
+                            @item.GiaTri.ToString("N0")
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+        }
+
+    </div>
+
+    <!-- GIA TRI DON HANG -->
+
+    <div class="dh-value-card mb-4">
+
+        <div>
+            <div class="dh-value-label">
+                Tổng giá trị đơn hàng hoàn thành
+            </div>
+
+            <h2>@giaTri.ToString("N0") đ</h2>
+
+            <small>
+                Giá trị đơn hoàn thành, không phải
+                số tiền thực thu đã đối soát.
+            </small>
+        </div>
+
+        <i class="bi bi-cash-stack"></i>
+
+    </div>
+
+    <!-- DANH SACH -->
+
+    <div class="dh-card">
+
+        <div class="dh-card-header">
+            <h5>
+                <i class="bi bi-list-ul"></i>
+                Danh sách đơn hàng
+            </h5>
+        </div>
+
+        <div class="dh-card-body">
+
+            <!-- BO LOC -->
+
+            <form asp-controller="DonHang"
+                  asp-action="Index"
+                  method="get"
+                  id="dhFilterForm">
+
+                <div class="row g-3 mb-3">
+
+                    <div class="col-lg-4">
+
+                        <label class="form-label">
+                            Tìm kiếm
+                        </label>
+
+                        <div class="input-group">
+
+                            <span class="input-group-text">
+                                <i class="bi bi-search"></i>
+                            </span>
+
+                            <input type="text"
+                                   name="keyword"
+                                   class="form-control"
+                                   value="@ViewBag.Keyword"
+                                   placeholder="Mã đơn, tên, email, SĐT..." />
+
+                        </div>
+
+                    </div>
+
+                    <div class="col-lg-4">
+
+                        <label class="form-label">
+                            Trạng thái đơn hàng
+                        </label>
+
+                        <select name="maTrangThai"
+                                class="form-select"
+                                asp-items="@(ViewBag.DanhSachTrangThai as IEnumerable<SelectListItem>)">
+
+                            <option value="">
+                                Tất cả trạng thái
+                            </option>
+
+                        </select>
+
+                    </div>
+
+                    <div class="col-lg-4">
+
+                        <label class="form-label">
+                            Phương thức thanh toán
+                        </label>
+
+                        <select name="phuongThuc"
+                                class="form-select"
+                                asp-items="@(ViewBag.DanhSachPhuongThuc as IEnumerable<SelectListItem>)">
+
+                            <option value="">
+                                Tất cả phương thức
+                            </option>
+
+                        </select>
+
+                    </div>
+
+                    <div class="col-md-4">
+
+                        <label class="form-label">
+                            Từ ngày
+                        </label>
+
+                        <input type="date"
+                               id="dhTuNgay"
+                               name="tuNgay"
+                               value="@ViewBag.TuNgay"
+                               class="form-control" />
+
+                    </div>
+
+                    <div class="col-md-4">
+
+                        <label class="form-label">
+                            Đến ngày
+                        </label>
+
+                        <input type="date"
+                               id="dhDenNgay"
+                               name="denNgay"
+                               value="@ViewBag.DenNgay"
+                               class="form-control" />
+
+                    </div>
+
+                    <div class="col-md-4 d-flex align-items-end gap-2">
+
+                        <button type="submit"
+                                class="btn dh-btn-primary flex-grow-1">
+
+                            <i class="bi bi-search"></i>
+                            Tìm kiếm
+
+                        </button>
+
+                        <a asp-action="Index"
+                           class="btn btn-outline-secondary">
+
+                            <i class="bi bi-arrow-counterclockwise"></i>
+                            Đặt lại
+
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </form>
+
+            <!-- BANG DON HANG -->
+
+            <div class="table-responsive">
+
+                <table class="table dh-table align-middle">
+
+                    <thead>
+                        <tr>
+                            <th>STT</th>
+                            <th>Mã đơn</th>
+                            <th>Khách hàng</th>
+                            <th>Ngày đặt</th>
+                            <th>Sản phẩm</th>
+                            <th>Thanh toán</th>
+                            <th>Tổng tiền</th>
+                            <th>Trạng thái</th>
+                            <th>Thao tác</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        @if (!Model.Any())
+                        {
+                            <tr>
+                                <td colspan="9">
+
+                                    <div class="dh-empty">
+
+                                        <i class="bi bi-bag-x"></i>
+
+                                        <h5>Chưa có đơn hàng</h5>
+
+                                        <p>
+                                            Chưa có đơn hàng hoặc
+                                            không tìm thấy kết quả phù hợp.
+                                        </p>
+
+                                        <a asp-action="Index"
+                                           class="btn btn-outline-success">
+
+                                            Làm mới danh sách
+
+                                        </a>
+
+                                    </div>
+
+                                </td>
+                            </tr>
+                        }
+
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+
+                                <td>@(stt++)</td>
+
+                                <td>
+
+                                    <a asp-action="Details"
+                                       asp-route-id="@item.MaDonHang"
+                                       class="dh-order-code">
+
+                                        DH#@item.MaDonHang
+
+                                    </a>
+
+                                </td>
+
+                                <td>
+
+                                    <div class="dh-customer">
+
+                                        @if (!string.IsNullOrWhiteSpace(item.AnhDaiDien))
+                                        {
+                                            <img src="@item.AnhDaiDien"
+                                                 alt="Ảnh đại diện"
+                                                 class="dh-avatar" />
+                                        }
+                                        else
+                                        {
+                                            <div class="dh-avatar-default">
+                                                <i class="bi bi-person"></i>
+                                            </div>
+                                        }
+
+                                        <div>
+                                            <strong>@item.HoTen</strong>
+
+                                            <small>
+                                                @item.SoDienThoai
+                                            </small>
+
+                                            <small>
+                                                @item.Email
+                                            </small>
+                                        </div>
+
+                                    </div>
+
+                                </td>
+
+                                <td>
+                                    @item.NgayDat.ToString("dd/MM/yyyy")
+
+                                    <small class="d-block text-muted">
+                                        @item.NgayDat.ToString("HH:mm")
+                                    </small>
+                                </td>
+
+                                <td>
+                                    @item.SoLoaiSanPham loại
+
+                                    <small class="d-block text-muted">
+                                        SL: @item.TongSoLuong
+                                    </small>
+                                </td>
+
+                                <td>
+
+                                    <strong>
+                                        @(item.PhuongThucThanhToan ?? "Chưa có")
+                                    </strong>
+
+                                    <small class="d-block text-muted">
+                                        @(item.TrangThaiThanhToan ?? "Chưa có giao dịch")
+                                    </small>
+
+                                </td>
+
+                                <td class="dh-price">
+
+                                    @(item.TongThanhToan.HasValue
+                                        ? item.TongThanhToan.Value.ToString("N0") + " đ"
+                                        : "Chưa xác định")
+
+                                </td>
+
+                                <td>
+
+                                    <span class="dh-status @MauTrangThai(item.TenTrangThai)">
+
+                                        @item.TenTrangThai
+
+                                    </span>
+
+                                </td>
+
+                                <td>
+
+                                    <div class="dh-actions">
+
+                                        <a asp-action="Details"
+                                           asp-route-id="@item.MaDonHang"
+                                           class="dh-action dh-purple"
+                                           title="Xem chi tiết">
+
+                                            <i class="bi bi-eye"></i>
+
+                                        </a>
+
+                                        @if (item.TenTrangThai != "Hoàn thành"
+                                            && item.TenTrangThai != "Đã hủy")
+                                        {
+                                            <a asp-action="Edit"
+                                               asp-route-id="@item.MaDonHang"
+                                               class="dh-action dh-blue"
+                                               title="Cập nhật đơn hàng">
+
+                                                <i class="bi bi-pencil-square"></i>
+
+                                            </a>
+                                        }
+
+                                        <a asp-action="Print"
+                                           asp-route-id="@item.MaDonHang"
+                                           target="_blank"
+                                           rel="noopener"
+                                           class="dh-action dh-green"
+                                           title="In đơn hàng">
+
+                                            <i class="bi bi-printer"></i>
+
+                                        </a>
+
+                                    </div>
+
+                                </td>
+
+                            </tr>
+                        }
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            <div class="dh-table-footer">
+
+                Hiển thị @Model.Count()
+                / @ViewBag.TongDonHang đơn hàng
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>

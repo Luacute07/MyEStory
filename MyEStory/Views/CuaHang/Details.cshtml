@@ -1,0 +1,560 @@
+﻿@model MyEStory.Models.ViewModels.ChiTietSanPhamViewModel
+@using System.Globalization
+
+@{
+    ViewData["Title"] = Model.TenSanPham;
+    Layout = "~/Views/Shared/_StoreLayout.cshtml";
+
+    var culture = CultureInfo.GetCultureInfo("vi-VN");
+
+    var images = new List<string>();
+
+    if (!string.IsNullOrWhiteSpace(Model.HinhAnh))
+    {
+        images.Add(Url.Content(Model.HinhAnh));
+    }
+
+    if (!string.IsNullOrWhiteSpace(Model.HinhAnhPhu))
+    {
+        var anhPhu = Url.Content(Model.HinhAnhPhu);
+
+        if (!images.Contains(anhPhu))
+        {
+            images.Add(anhPhu);
+        }
+    }
+
+    var anhHienThi = images.FirstOrDefault();
+
+    var stockClass = !Model.ConHang
+        ? "detail-out-stock"
+        : Model.SapHetHang
+            ? "detail-low-stock"
+            : "detail-in-stock";
+
+    var returnUrl = Context.Request.PathBase.ToString()
+        + Context.Request.Path.ToString()
+        + Context.Request.QueryString.ToString();
+
+    var loginUrl = Url.Action(
+        "Login",
+        "Account",
+        new { returnUrl }
+    );
+}
+
+<div class="detail-page"
+     id="detailPage"
+     data-price="@Model.GiaBan.ToString(CultureInfo.InvariantCulture)"
+     data-stock="@Model.SoLuongTon"
+     data-product-id="@Model.MaSanPham">
+
+    <!-- =====================================
+         1. DUONG DAN DIEU HUONG
+    ====================================== -->
+
+    <nav class="detail-breadcrumb"
+         aria-label="Đường dẫn điều hướng">
+
+        <a asp-controller="Home"
+           asp-action="Index">
+            <i class="bi bi-house"></i>
+            Trang chủ
+        </a>
+
+        <i class="bi bi-chevron-right"></i>
+
+        <a asp-controller="CuaHang"
+           asp-action="Index">
+            Tất cả sản phẩm
+        </a>
+
+        <i class="bi bi-chevron-right"></i>
+
+        <a asp-controller="CuaHang"
+           asp-action="Index"
+           asp-route-maDanhMuc="@Model.MaDanhMuc">
+            @Model.TenDanhMuc
+        </a>
+
+        <i class="bi bi-chevron-right"></i>
+
+        <span>@Model.TenSanPham</span>
+
+    </nav>
+
+
+    <!-- =====================================
+         2. THONG TIN CHI TIET
+    ====================================== -->
+
+    <section class="detail-main">
+
+        <!-- HINH ANH SAN PHAM -->
+
+        <div class="detail-gallery">
+
+            <div class="detail-main-image">
+
+                @if (Model.CoKhuyenMai)
+                {
+                    <span class="detail-discount">
+                        -@Model.PhanTramGiam%
+                    </span>
+                }
+
+                @if (anhHienThi != null)
+                {
+                    <img id="detailMainImage"
+                         src="@anhHienThi"
+                         alt="@Model.TenSanPham" />
+                }
+
+                <div id="detailImagePlaceholder"
+                     class="detail-image-placeholder"
+                     hidden="@(anhHienThi != null)">
+
+                    <i class="bi bi-image"></i>
+                    <span>Chưa có hình ảnh</span>
+
+                </div>
+
+            </div>
+
+
+            @if (images.Count > 0)
+            {
+                <div class="detail-thumbnails">
+
+                    @for (int i = 0; i < images.Count; i++)
+                    {
+                        <button type="button"
+                                class="detail-thumbnail @(i == 0 ? "active" : "")"
+                                data-detail-image="@images[i]"
+                                aria-label="Xem ảnh @(i + 1)"
+                                aria-pressed="@(i == 0 ? "true" : "false")">
+
+                            <img src="@images[i]"
+                                 alt="Ảnh sản phẩm @(i + 1)" />
+
+                        </button>
+                    }
+
+                </div>
+            }
+
+            <div class="detail-gallery-note">
+                <i class="bi bi-info-circle"></i>
+                Bấm vào ảnh nhỏ để xem ảnh sản phẩm.
+            </div>
+
+        </div>
+
+
+        <!-- THONG TIN SAN PHAM -->
+
+        <div class="detail-info">
+
+            <a class="detail-category"
+               asp-controller="CuaHang"
+               asp-action="Index"
+               asp-route-maDanhMuc="@Model.MaDanhMuc">
+
+                @Model.TenDanhMuc
+
+            </a>
+
+            <h1 class="detail-title">
+                @Model.TenSanPham
+            </h1>
+
+
+            <!-- LUOT XEM VA TON KHO -->
+
+            <div class="detail-meta">
+
+                <span>
+                    <i class="bi bi-eye"></i>
+                    @Model.SoLuotXem.ToString("N0", culture)
+                    lượt xem
+                </span>
+
+                <span class="@stockClass">
+                    <i class="bi bi-box-seam"></i>
+                    @Model.TrangThaiTonKho
+                </span>
+
+            </div>
+
+            <!-- NUT YEU THICH SAN PHAM -->
+
+            <div class="store-wishlist-detail">
+
+                @await Html.PartialAsync(
+                    "~/Views/Shared/_WishlistButton.cshtml",
+                    Model.MaSanPham
+                )
+
+            </div>
+
+            <!-- GIA BAN -->
+
+            <div class="detail-price-box">
+
+                <div class="detail-price">
+                    @Model.GiaBan.ToString("N0", culture) đ
+                </div>
+
+                @if (Model.CoKhuyenMai)
+                {
+                    <div class="detail-old-price-row">
+
+                        <span class="detail-old-price">
+                            @Model.DonGia.ToString("N0", culture) đ
+                        </span>
+
+                        <span class="detail-sale-label">
+                            Giảm @Model.PhanTramGiam%
+                        </span>
+
+                    </div>
+
+                    <div class="detail-saving">
+
+                        <i class="bi bi-tag"></i>
+
+                        Tiết kiệm
+                        <strong>
+                            @Model.TienTietKiem.ToString("N0", culture) đ
+                        </strong>
+
+                    </div>
+                }
+
+            </div>
+
+
+            <!-- THONG TIN BO SUNG -->
+
+            <div class="detail-specifications">
+
+                <div class="detail-spec-row">
+
+                    <span>Mã sản phẩm</span>
+
+                    <strong>
+                        SP@(Model.MaSanPham.ToString("D5"))
+                    </strong>
+
+                </div>
+
+                <div class="detail-spec-row">
+
+                    <span>Danh mục</span>
+
+                    <strong>@Model.TenDanhMuc</strong>
+
+                </div>
+
+                <div class="detail-spec-row">
+
+                    <span>Nhà cung cấp</span>
+
+                    <strong>
+                        @(string.IsNullOrWhiteSpace(Model.TenNhaCungCap)
+                            ? "Đang cập nhật"
+                            : Model.TenNhaCungCap)
+                    </strong>
+
+                </div>
+
+                <div class="detail-spec-row">
+
+                    <span>Tình trạng</span>
+
+                    <strong class="@stockClass">
+                        @Model.TrangThaiTonKho
+                    </strong>
+
+                </div>
+
+                <div class="detail-spec-row">
+
+                    <span>Số lượng trong kho</span>
+
+                    <strong>
+                        @Model.SoLuongTon sản phẩm
+                    </strong>
+
+                </div>
+
+            </div>
+
+
+            <!-- CHON SO LUONG -->
+
+            <div class="detail-quantity-section">
+
+                <label for="detailQuantity">
+                    Số lượng
+                </label>
+
+                <div class="detail-quantity-row">
+
+                    <div class="detail-quantity-control">
+
+                        <button type="button"
+                                id="detailMinus"
+                                aria-label="Giảm số lượng"
+                                disabled>
+
+                            <i class="bi bi-dash"></i>
+
+                        </button>
+
+                        <input type="number"
+                               id="detailQuantity"
+                               name="soLuong"
+                               min="@(Model.ConHang ? 1 : 0)"
+                               max="@Model.SoLuongTon"
+                               step="1"
+                               value="@Model.SoLuong"
+                               disabled="@(!Model.ConHang)" />
+
+                        <button type="button"
+                                id="detailPlus"
+                                aria-label="Tăng số lượng"
+                                disabled="@(Model.SoLuongTon <= 1)">
+
+                            <i class="bi bi-plus"></i>
+
+                        </button>
+
+                    </div>
+
+                    <span class="detail-stock-note">
+                        @Model.SoLuongTon sản phẩm có sẵn
+                    </span>
+
+                </div>
+
+            </div>
+
+
+            <!-- TAM TINH -->
+
+            <div class="detail-subtotal">
+
+                <span>Tạm tính</span>
+
+                <strong id="detailSubtotal">
+                    @Model.TamTinh.ToString("N0", culture) đ
+                </strong>
+
+            </div>
+
+            <div class="detail-payment-note">
+                Chưa bao gồm phí vận chuyển và mã giảm giá đơn hàng.
+            </div>
+
+
+            <!-- NUT MUA VA GIO HANG -->
+
+            <div class="detail-actions">
+
+                @if (!Model.ConHang)
+                {
+                    <button type="button"
+                            class="detail-buy-btn"
+                            disabled>
+
+                        <i class="bi bi-x-circle"></i>
+                        HẾT HÀNG
+
+                    </button>
+
+                    <button type="button"
+                            class="detail-cart-btn"
+                            disabled>
+
+                        <i class="bi bi-cart-plus"></i>
+                        Thêm vào giỏ hàng
+
+                    </button>
+                }
+                else if (User.Identity?.IsAuthenticated != true)
+                {
+                    <a href="@loginUrl"
+                       class="detail-buy-btn">
+
+                        <i class="bi bi-bag-check"></i>
+                        MUA NGAY
+
+                    </a>
+
+                    <a href="@loginUrl"
+                       class="detail-cart-btn">
+
+                        <i class="bi bi-cart-plus"></i>
+                        Thêm vào giỏ hàng
+
+                    </a>
+                }
+                else
+                {
+                    <button type="button"
+                            id="detailBuyNow"
+                            class="detail-buy-btn"
+                            data-cart-add
+                            data-product-id="@Model.MaSanPham"
+                            data-quantity-source="detailQuantity"
+                            data-buy-now="true">
+
+                        <i class="bi bi-bag-check"></i>
+                        MUA NGAY
+
+                    </button>
+
+                    <button type="button"
+                            id="detailAddCart"
+                            class="detail-cart-btn"
+                            data-cart-add
+                            data-product-id="@Model.MaSanPham"
+                            data-quantity-source="detailQuantity"
+                            data-buy-now="false">
+
+                        <i class="bi bi-cart-plus"></i>
+                        Thêm vào giỏ hàng
+
+                    </button>
+                }
+            </div>
+
+            <div id="detailNotice"
+                 class="detail-notice"
+                 role="status"
+                 aria-live="polite"
+                 hidden>
+            </div>
+
+            <!-- PHUONG THUC MUA HANG -->
+
+            <div class="detail-benefits">
+
+                <div>
+                    <i class="bi bi-truck"></i>
+                    <span>Giao hàng tận nơi</span>
+                </div>
+
+                <div>
+                    <i class="bi bi-credit-card"></i>
+                    <span>COD / PayPal (dự kiến)</span>
+                </div>
+
+                <div>
+                    <i class="bi bi-headset"></i>
+                    <span>Hỗ trợ khách hàng</span>
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- =====================================
+         3. MO TA SAN PHAM
+    ====================================== -->
+
+    <section class="detail-section">
+
+        <div class="detail-section-heading">
+
+            <h2>
+                <i class="bi bi-file-earmark-text"></i>
+                Mô tả sản phẩm
+            </h2>
+
+        </div>
+
+        @if (string.IsNullOrWhiteSpace(Model.MoTa))
+        {
+            <div class="detail-empty">
+                Thông tin mô tả sản phẩm đang được cập nhật.
+            </div>
+        }
+        else
+        {
+            <div class="detail-description">@Model.MoTa</div>
+        }
+
+    </section>
+
+
+    <!-- ==========================================
+     DANH GIA VA BINH LUAN SAN PHAM
+=========================================== -->
+
+    <div id="danh-gia-san-pham">
+
+        @await Component.InvokeAsync(
+            "DanhGiaSanPham",
+            new
+            {
+                maSanPham = Model.MaSanPham
+            }
+        )
+
+    </div>
+
+    <!-- =====================================
+         5. SAN PHAM LIEN QUAN
+    ====================================== -->
+
+    <section class="detail-section">
+
+        <div class="detail-section-heading">
+
+            <h2>
+                <i class="bi bi-grid"></i>
+                Sản phẩm liên quan
+            </h2>
+
+            <a asp-controller="CuaHang"
+               asp-action="Index"
+               asp-route-maDanhMuc="@Model.MaDanhMuc">
+
+                Xem thêm
+                <i class="bi bi-chevron-right"></i>
+
+            </a>
+
+        </div>
+
+        @if (Model.SanPhamLienQuan.Count > 0)
+        {
+            <div class="detail-related-grid">
+
+                @foreach (var item in Model.SanPhamLienQuan)
+                {
+                    <partial name="~/Views/Home/_ProductCard.cshtml"
+                             model="item" />
+                }
+
+            </div>
+        }
+        else
+        {
+            <div class="detail-empty">
+
+                <i class="bi bi-box-seam"></i>
+
+                <p>Chưa có sản phẩm liên quan.</p>
+
+            </div>
+        }
+
+    </section>
+
+</div>

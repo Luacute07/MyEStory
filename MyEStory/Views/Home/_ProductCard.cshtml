@@ -1,0 +1,191 @@
+﻿@model MyEStory.Models.ViewModels.HomeProductViewModel
+@using System.Globalization
+
+@{
+    var culture = CultureInfo.GetCultureInfo("vi-VN");
+
+    var daDangNhap =
+        User.Identity?.IsAuthenticated == true;
+
+    var detailUrl = Url.Action(
+        "Details",
+        "CuaHang",
+        new { id = Model.MaSanPham }
+    );
+
+    var loginUrl = Url.Action(
+        "Login",
+        "Account",
+        new { returnUrl = detailUrl }
+    );
+
+    var productUrl = daDangNhap
+        ? detailUrl
+        : loginUrl;
+}
+
+<article class="store-product-card store-wishlist-host">
+
+    <!-- HINH ANH -->
+
+    <div class="store-product-media">
+
+        <!-- NUT TRAI TIM YEU THICH - MOI -->
+
+        <div class="store-wishlist-position">
+
+            @await Html.PartialAsync(
+                "~/Views/Shared/_WishlistButton.cshtml",
+                Model.MaSanPham)
+
+        </div>
+
+        <!-- HINH ANH SAN PHAM -->
+
+        <a href="@productUrl"
+           class="detail-card-image-link"
+           aria-label="Xem @Model.TenSanPham">
+
+            @if (!string.IsNullOrWhiteSpace(Model.HinhAnh))
+            {
+                <img src="@Url.Content(Model.HinhAnh)"
+                     alt="@Model.TenSanPham"
+                     loading="lazy"
+                     data-store-image />
+            }
+
+            <div class="store-product-placeholder"
+                 hidden="@(!string.IsNullOrWhiteSpace(Model.HinhAnh))">
+
+                <i class="bi bi-image"></i>
+                <span>Chưa có hình ảnh</span>
+
+            </div>
+
+        </a>
+
+        @if (Model.CoKhuyenMai)
+        {
+            <span class="store-product-discount">
+                -@Model.PhanTramGiam%
+            </span>
+        }
+
+        @if (!Model.ConHang)
+        {
+            <span class="store-product-soldout">
+                Hết hàng
+            </span>
+        }
+
+    </div>
+
+
+    <!-- THONG TIN -->
+
+    <div class="store-product-info">
+
+        <div class="store-product-category">
+            @Model.TenDanhMuc
+        </div>
+
+        <a href="@productUrl"
+           class="store-product-name">
+
+            @Model.TenSanPham
+
+        </a>
+
+        <!-- SO SAO DANH GIA SAN PHAM -->
+        @await Html.PartialAsync(
+            "~/Views/Shared/_ProductRating.cshtml",
+            Model
+        )
+        <!-- GIA BAN -->
+
+        <div class="store-product-prices">
+
+            <span class="store-product-price">
+                @Model.GiaBan.ToString("N0", culture) đ
+            </span>
+
+            @if (Model.CoKhuyenMai)
+            {
+                <span class="store-product-old-price">
+                    @Model.DonGia.ToString("N0", culture) đ
+                </span>
+            }
+
+        </div>
+
+
+        <!-- TON KHO -->
+        @if (Model.SoLuongTon > 10)
+        {
+            <div class="store-product-stock detail-in-stock">
+
+                <i class="bi bi-check-circle"></i>
+                Còn hàng
+
+            </div>
+        }
+        else if (Model.SoLuongTon > 0)
+        {
+            <div class="store-product-stock detail-low-stock">
+
+                <i class="bi bi-exclamation-circle"></i>
+                Chỉ còn @Model.SoLuongTon sản phẩm
+
+            </div>
+        }
+        else
+        {
+            <div class="store-product-stock detail-out-stock">
+
+                <i class="bi bi-x-circle"></i>
+                Hết hàng
+
+            </div>
+        }
+
+
+        <!-- NUT MUA -->
+        @if (!Model.ConHang)
+        {
+            <button type="button"
+                    class="store-product-buy"
+                    disabled>
+
+                <i class="bi bi-cart-x"></i>
+                HẾT HÀNG
+
+            </button>
+        }
+        else if (!daDangNhap)
+        {
+            <a href="@loginUrl"
+               class="store-product-buy">
+
+                <i class="bi bi-cart-plus"></i>
+                MUA
+
+            </a>
+        }
+        else
+        {
+            <button type="button"
+                    class="store-product-buy"
+                    data-cart-add
+                    data-product-id="@Model.MaSanPham"
+                    data-quantity="1"
+                    data-buy-now="false">
+
+                <i class="bi bi-cart-plus"></i>
+                MUA
+
+            </button>
+        }
+
+    </div>
+
+</article>

@@ -1,0 +1,249 @@
+﻿@{
+    Layout = null;
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString();
+}
+
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="utf-8" />
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0" />
+
+    <title>@ViewData["Title"] - MYEStore Admin</title>
+
+    <link rel="stylesheet"
+          href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@@1.11.3/font/bootstrap-icons.min.css" />
+
+    <link rel="stylesheet"
+          href="~/css/site.css"
+          asp-append-version="true" />
+</head>
+
+<body class="admin-body">
+
+    <div class="admin-wrapper">
+
+        <!-- MENU BEN TRAI -->
+        <aside class="admin-sidebar" id="adminSidebar">
+
+            <a asp-controller="Admin"
+               asp-action="Index"
+               class="admin-logo">
+
+                <i class="bi bi-bag-fill"></i>
+                MYEStore
+
+            </a>
+
+            <div class="admin-menu-title">
+                QUẢN TRỊ CỬA HÀNG
+            </div>
+
+            <nav class="admin-menu">
+
+                <a asp-controller="Admin"
+                   asp-action="Index"
+                   class="@(controller == "Admin" ? "active" : "")">
+
+                    <i class="bi bi-grid"></i>
+                    <span>Tổng quan</span>
+
+                </a>
+
+                <a asp-controller="DanhMuc"
+                   asp-action="Index"
+                   class="@(controller == "DanhMuc" ? "active" : "")">
+
+                    <i class="bi bi-tags"></i>
+                    <span>Danh mục</span>
+
+                </a>
+
+                <a asp-controller="SanPham"
+                   asp-action="Index"
+                   class="@(controller == "SanPham" ? "active" : "")">
+
+                    <i class="bi bi-box-seam"></i>
+                    <span>Sản phẩm</span>
+
+                </a>
+                <!-- QUẢN LÝ NHÀ CUNG CẤP -->
+
+                <a asp-controller="NhaCungCap"
+                   asp-action="Index"
+                   class="@(controller == "NhaCungCap" ? "active" : "")">
+
+                    <i class="bi bi-truck"></i>
+                    <span>Nhà cung cấp</span>
+
+                </a>
+
+                <!-- QUẢN LÝ TỒN KHO -->
+
+                <a asp-controller="TonKho"
+                   asp-action="Index"
+                   class="@(controller == "TonKho" ? "active" : "")">
+
+                    <i class="bi bi-boxes"></i>
+                    <span>Tồn kho</span>
+
+                </a>
+
+                <a asp-controller="DonHang"
+                   asp-action="Index"
+                   class="@(controller == "DonHang" ? "active" : "")">
+
+                    <i class="bi bi-cart-check"></i>
+                    <span>Đơn hàng</span>
+
+                </a>
+                <!-- QUAN LY DANH GIA SAN PHAM -->
+
+                <a asp-controller="AdminDanhGia"
+                   asp-action="Index"
+                   class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "AdminDanhGia" ? "active" : "")">
+
+                    <i class="bi bi-star"></i>
+
+                    <span>Đánh giá sản phẩm</span>
+
+                 </a>
+
+                <a asp-controller="KhachHang"
+                   asp-action="Index"
+                   class="@(controller == "KhachHang" ? "active" : "")">
+
+                    <i class="bi bi-people"></i>
+                    <span>Khách hàng</span>
+
+                </a>
+
+                <a asp-controller="KhuyenMai"
+                   asp-action="Index"
+                   class="@(controller == "KhuyenMai" ? "active" : "")">
+
+                    <i class="bi bi-ticket-perforated"></i>
+                    <span>Khuyến mãi</span>
+
+                </a>
+
+                <a asp-controller="Banner"
+                   asp-action="Index"
+                   class="@(controller == "Banner" ? "active" : "")">
+
+                    <i class="bi bi-image"></i>
+                    <span>Banner</span>
+
+                </a>
+
+                <a asp-controller="ThongKe"
+                   asp-action="Index"
+                   class="@(controller == "ThongKe" ? "active" : "")">
+
+                    <i class="bi bi-bar-chart"></i>
+                    <span>Thống kê</span>
+
+                </a>
+
+            </nav>
+
+            <div class="admin-sidebar-bottom">
+
+                <a asp-controller="Home"
+                   asp-action="Index">
+
+                    <i class="bi bi-shop"></i>
+                    <span>Trang bán hàng</span>
+
+                </a>
+
+                <form asp-controller="Account"
+                      asp-action="Logout"
+                      method="post">
+
+                    @Html.AntiForgeryToken()
+
+                    <button type="submit"
+                            class="admin-logout">
+
+                        <i class="bi bi-box-arrow-right"></i>
+                        <span>Đăng xuất</span>
+
+                    </button>
+
+                </form>
+
+            </div>
+
+        </aside>
+
+        <!-- NOI DUNG BEN PHAI -->
+        <div class="admin-main">
+
+            <!-- HEADER -->
+            <header class="admin-header">
+
+                <div class="admin-header-left">
+
+                    <button type="button"
+                            id="adminToggle"
+                            class="admin-toggle"
+                            aria-label="Đóng mở menu"
+                            aria-expanded="true">
+
+                        <i class="bi bi-list"></i>
+
+                    </button>
+
+                    <strong>@ViewData["Title"]</strong>
+
+                </div>
+
+                <div class="admin-header-right">
+
+                    <i class="bi bi-person-circle"></i>
+
+                    <div>
+                        <strong>@User.Identity?.Name</strong>
+                        <small>Quản trị viên</small>
+                    </div>
+
+                </div>
+
+            </header>
+
+            <!-- NOI DUNG TUNG TRANG -->
+            <main class="admin-content">
+
+                @RenderBody()
+
+            </main>
+
+            <!-- FOOTER -->
+            <footer class="admin-footer">
+
+                © @DateTime.Now.Year MYEStore
+                - Hệ thống quản trị cửa hàng
+
+            </footer>
+
+        </div>
+
+    </div>
+
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script src="~/js/site.js"
+            asp-append-version="true"></script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+
+</body>
+
+</html>

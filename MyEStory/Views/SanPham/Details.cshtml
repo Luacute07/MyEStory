@@ -1,0 +1,183 @@
+﻿@model MyEStory.Models.Entities.SanPham
+
+@{
+    ViewData["Title"] = "Chi tiết sản phẩm";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="admin-page-heading">
+
+    <div>
+
+        <h1 class="admin-page-title">
+            Chi tiết sản phẩm
+        </h1>
+
+        <p class="admin-page-subtitle">
+            Xem toàn bộ thông tin sản phẩm
+        </p>
+
+    </div>
+
+    <a asp-action="Index"
+       class="btn btn-outline-secondary">
+
+        <i class="bi bi-arrow-left"></i>
+        Quay lại
+
+    </a>
+
+</div>
+
+<div class="row g-4">
+
+    <!-- HÌNH ẢNH -->
+
+    <div class="col-lg-5">
+
+        <div class="sp-form-card">
+
+            <h5>Hình ảnh sản phẩm</h5>
+
+            @if (!string.IsNullOrEmpty(Model.HinhAnh))
+            {
+                <img src="@Model.HinhAnh"
+                     class="sp-detail-main-image"
+                     alt="@Model.TenSanPham" />
+            }
+            else
+            {
+                <div class="sp-upload-box">
+
+                    <i class="bi bi-image"></i>
+                    <p>Chưa có hình ảnh</p>
+
+                </div>
+            }
+
+            @if (Model.HinhAnhSanPham != null)
+            {
+                <div class="mt-3">
+
+                    <label class="form-label">
+                        Ảnh bổ sung
+                    </label>
+
+                    <img src="@Model.HinhAnhSanPham.DuongDan"
+                         class="sp-detail-sub-image"
+                         alt="Ảnh bổ sung" />
+
+                </div>
+            }
+
+        </div>
+
+    </div>
+
+    <!-- THÔNG TIN -->
+
+    <div class="col-lg-7">
+
+        <div class="sp-form-card">
+
+            <h2>@Model.TenSanPham</h2>
+
+            @if (Model.TrangThai)
+            {
+                <span class="admin-status-active">
+                    Đang kinh doanh
+                </span>
+            }
+            else
+            {
+                <span class="admin-status-inactive">
+                    Ngừng kinh doanh
+                </span>
+            }
+
+            <hr />
+
+            <div class="sp-detail-price">
+
+                @if (Model.GiaKhuyenMai.HasValue)
+                {
+                    <strong>
+                        @Model.GiaKhuyenMai.Value.ToString("N0") đ
+                    </strong>
+
+                    <del>
+                        @Model.DonGia.ToString("N0") đ
+                    </del>
+                }
+                else
+                {
+                    <strong>
+                        @Model.DonGia.ToString("N0") đ
+                    </strong>
+                }
+
+            </div>
+
+            <table class="table sp-detail-table">
+
+                <tr>
+                    <th>Mã sản phẩm</th>
+                    <td>@Model.MaSanPham</td>
+                </tr>
+
+                <tr>
+                    <th>Danh mục</th>
+                    <td>@Model.MaDanhMucNavigation.TenDanhMuc</td>
+                </tr>
+
+                <tr>
+                    <th>Nhà cung cấp</th>
+
+                    <td>
+                        @(Model.MaNhaCungCapNavigation?.TenNhaCungCap
+                            ?? "Chưa có nhà cung cấp")
+                    </td>
+                </tr>
+
+                <tr>
+                    <th>Số lượng tồn kho</th>
+                    <td>@(Model.TonKho?.SoLuongTon ?? 0)</td>
+                </tr>
+
+                <tr>
+                    <th>Số lượt xem</th>
+                    <td>@Model.SoLuotXem</td>
+                </tr>
+
+                <tr>
+                    <th>Ngày tạo</th>
+
+                    <td>
+                        @Model.NgayTao.ToString("dd/MM/yyyy HH:mm")
+                    </td>
+                </tr>
+
+            </table>
+
+            <h5>Mô tả sản phẩm</h5>
+
+            <div class="sp-description">
+                @(Model.MoTa ?? "Chưa có mô tả sản phẩm.")
+            </div>
+
+            <hr />
+
+            <a asp-action="Edit"
+               asp-route-id="@Model.MaSanPham"
+               class="admin-btn-primary">
+
+                <i class="bi bi-pencil-square"></i>
+                Chỉnh sửa sản phẩm
+
+            </a>
+
+        </div>
+
+    </div>
+
+</div>

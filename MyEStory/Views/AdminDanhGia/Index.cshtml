@@ -1,0 +1,680 @@
+﻿@model MyEStory.Models.ViewModels.AdminDanhGiaViewModel
+
+@{
+    ViewData["Title"] = "Quản lý đánh giá";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+
+    var thongKeSao = new[]
+    {
+        new { Sao = 5, SoLuong = Model.Tong5Sao },
+        new { Sao = 4, SoLuong = Model.Tong4Sao },
+        new { Sao = 3, SoLuong = Model.Tong3Sao },
+        new { Sao = 2, SoLuong = Model.Tong2Sao },
+        new { Sao = 1, SoLuong = Model.Tong1Sao }
+    };
+}
+
+<div class="admin-review-page"
+     data-admin-review
+     data-update-url="@Url.Action("CapNhatTrangThai", "AdminDanhGia")">
+
+    @Html.AntiForgeryToken()
+
+    <!-- 1. TIEU DE -->
+
+    <div class="ar-page-header">
+
+        <div>
+
+            <h2>Quản lý đánh giá sản phẩm</h2>
+
+            <p>
+                Theo dõi và kiểm duyệt đánh giá của khách hàng
+            </p>
+
+        </div>
+
+        <a asp-action="Index"
+           class="btn btn-outline-success">
+
+            <i class="bi bi-arrow-clockwise"></i>
+            Làm mới
+
+        </a>
+
+    </div>
+
+
+    <!-- 2. THONG BAO -->
+
+    <div data-admin-review-message
+         class="alert d-none"
+         role="status"
+         aria-live="polite">
+    </div>
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger">
+            @TempData["Error"]
+        </div>
+    }
+
+    @if (!string.IsNullOrWhiteSpace(Model.ThongBao))
+    {
+        <div class="alert alert-warning">
+            @Model.ThongBao
+        </div>
+    }
+
+
+    <!-- 3. THONG KE -->
+
+    <div class="ar-stat-grid">
+
+        <div class="ar-stat-card">
+
+            <div class="ar-stat-icon ar-blue">
+                <i class="bi bi-chat-square-text"></i>
+            </div>
+
+            <div>
+                <span>Tổng đánh giá</span>
+                <h3>@Model.TongDanhGia</h3>
+            </div>
+
+        </div>
+
+        <div class="ar-stat-card">
+
+            <div class="ar-stat-icon ar-green">
+                <i class="bi bi-eye"></i>
+            </div>
+
+            <div>
+                <span>Đang hiển thị</span>
+                <h3>@Model.DangHienThi</h3>
+            </div>
+
+        </div>
+
+        <div class="ar-stat-card">
+
+            <div class="ar-stat-icon ar-red">
+                <i class="bi bi-eye-slash"></i>
+            </div>
+
+            <div>
+                <span>Đã bị ẩn</span>
+                <h3>@Model.DaBiAn</h3>
+            </div>
+
+        </div>
+
+        <div class="ar-stat-card">
+
+            <div class="ar-stat-icon ar-yellow">
+                <i class="bi bi-star-fill"></i>
+            </div>
+
+            <div>
+                <span>Điểm trung bình</span>
+
+                <h3>
+                    @Model.DiemTrungBinh.ToString("0.0")/5
+                </h3>
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- 4. PHAN BO SO SAO -->
+
+    <div class="ar-panel">
+
+        <h5 class="ar-panel-title">
+
+            <i class="bi bi-bar-chart"></i>
+            Phân bố đánh giá
+
+        </h5>
+
+        <div class="ar-rating-summary">
+
+            <div class="ar-average">
+
+                <strong>
+                    @Model.DiemTrungBinh.ToString("0.0")
+                </strong>
+
+                <div class="ar-stars">
+
+                    @for (int i = 1; i <= 5; i++)
+                    {
+                        <i class="bi @(i <= Math.Round(Model.DiemTrungBinh)
+                            ? "bi-star-fill"
+                            : "bi-star")"></i>
+                }
+
+            </div>
+
+            <small>
+                @Model.DangHienThi đánh giá công khai
+            </small>
+
+        </div>
+
+        <div class="ar-rating-bars">
+
+            @foreach (var item in thongKeSao)
+            {
+                var tyLe = Model.DangHienThi > 0
+                    ? item.SoLuong * 100 / Model.DangHienThi
+                    : 0;
+
+                <div class="ar-rating-row">
+
+                    <span>
+                        @item.Sao
+                        <i class="bi bi-star-fill"></i>
+                    </span>
+
+                    <div class="ar-rating-track">
+
+                        <div class="ar-rating-fill"
+                             style="width: @(tyLe)%">
+                        </div>
+
+                    </div>
+
+                    <small>@item.SoLuong</small>
+
+                </div>
+            }
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- 5. BO LOC -->
+
+<div class="ar-panel">
+
+    <h5 class="ar-panel-title">
+
+        <i class="bi bi-funnel"></i>
+        Bộ lọc đánh giá
+
+    </h5>
+
+    <form asp-controller="AdminDanhGia"
+          asp-action="Index"
+          method="get">
+
+        <div class="ar-filter-grid">
+
+            <div class="ar-filter-keyword">
+
+                <label class="form-label">
+                    Tìm kiếm
+                </label>
+
+                <input type="text"
+                       name="keyword"
+                       value="@Model.Keyword"
+                       maxlength="100"
+                       class="form-control"
+                       placeholder="Tên, email, sản phẩm, nhận xét..." />
+
+            </div>
+
+            <div>
+
+                <label class="form-label">
+                    Số sao
+                </label>
+
+                <select asp-for="SoSao"
+                        name="soSao"
+                        class="form-select">
+
+                    <option value="">Tất cả</option>
+
+                    @for (int i = 5; i >= 1; i--)
+                    {
+                        <option value="@i">
+                            @i sao
+                        </option>
+                    }
+
+                </select>
+
+            </div>
+
+            <div>
+
+                <label class="form-label">
+                    Trạng thái
+                </label>
+
+                <select asp-for="TrangThai"
+                        name="trangThai"
+                        class="form-select">
+
+                    <option value="">Tất cả</option>
+
+                    <option value="true">
+                        Đang hiển thị
+                    </option>
+
+                    <option value="false">
+                        Đã bị ẩn
+                    </option>
+
+                </select>
+
+            </div>
+
+            <div>
+
+                <label class="form-label">
+                    Từ ngày
+                </label>
+
+                <input type="date"
+                       name="tuNgay"
+                       class="form-control"
+                       value="@Model.TuNgay?.ToString("yyyy-MM-dd")" />
+
+            </div>
+
+            <div>
+
+                <label class="form-label">
+                    Đến ngày
+                </label>
+
+                <input type="date"
+                       name="denNgay"
+                       class="form-control"
+                       value="@Model.DenNgay?.ToString("yyyy-MM-dd")" />
+
+            </div>
+
+            <div>
+
+                <label class="form-label">
+                    Sắp xếp
+                </label>
+
+                <select asp-for="SapXep"
+                        name="sapXep"
+                        class="form-select">
+
+                    <option value="moi-nhat">
+                        Mới nhất
+                    </option>
+
+                    <option value="cu-nhat">
+                        Cũ nhất
+                    </option>
+
+                    <option value="sao-cao">
+                        Sao cao nhất
+                    </option>
+
+                    <option value="sao-thap">
+                        Sao thấp nhất
+                    </option>
+
+                </select>
+
+            </div>
+
+        </div>
+
+        <div class="ar-filter-actions">
+
+            <button type="submit"
+                    class="btn btn-success">
+
+                <i class="bi bi-search"></i>
+                Tìm kiếm
+
+            </button>
+
+            <a asp-action="Index"
+               class="btn btn-outline-secondary">
+
+                <i class="bi bi-x-circle"></i>
+                Xóa bộ lọc
+
+            </a>
+
+        </div>
+
+    </form>
+
+</div>
+
+
+<!-- 6. DANH SACH DANH GIA -->
+
+<div class="ar-panel">
+
+    <div class="ar-table-header">
+
+        <h5 class="ar-panel-title">
+            Danh sách đánh giá
+        </h5>
+
+        <span>
+            @Model.TongKetQua kết quả
+        </span>
+
+    </div>
+
+    @if (Model.DanhGias.Count == 0)
+    {
+        <div class="ar-empty">
+
+            <i class="bi bi-chat-square-text"></i>
+
+            <h5>Không tìm thấy đánh giá</h5>
+
+            <p>
+                Chưa có dữ liệu phù hợp với bộ lọc.
+            </p>
+
+            <a asp-action="Index"
+               class="btn btn-outline-success">
+
+                Xem tất cả đánh giá
+
+            </a>
+
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+
+            <table class="table ar-table">
+
+                <thead>
+
+                    <tr>
+
+                        <th>Mã</th>
+
+                        <th>Khách hàng</th>
+
+                        <th>Sản phẩm</th>
+
+                        <th>Đánh giá</th>
+
+                        <th>Ngày đánh giá</th>
+
+                        <th>Trạng thái</th>
+
+                        <th>Thao tác</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    @foreach (var item in Model.DanhGias)
+                    {
+                        <tr>
+
+                            <td>
+                                #@item.MaDanhGia
+                            </td>
+
+                            <td>
+
+                                <div class="ar-customer">
+
+                                    @if (!string.IsNullOrWhiteSpace(item.AnhDaiDien))
+                                    {
+                                        <img src="@Url.Content(item.AnhDaiDien)"
+                                             class="ar-avatar"
+                                             alt="Ảnh đại diện"
+                                             loading="lazy" />
+                                    }
+                                    else
+                                    {
+                                        <div class="ar-avatar ar-placeholder">
+
+                                            <i class="bi bi-person"></i>
+
+                                        </div>
+                                    }
+
+                                    <div>
+
+                                        <strong>
+                                            @item.HoTen
+                                        </strong>
+
+                                        <small>
+                                            @item.Email
+                                        </small>
+
+                                    </div>
+
+                                </div>
+
+                            </td>
+
+                            <td>
+
+                                <div class="ar-product">
+
+                                    @if (!string.IsNullOrWhiteSpace(item.HinhAnh))
+                                    {
+                                        <img src="@Url.Content(item.HinhAnh)"
+                                             class="ar-product-image"
+                                             alt="@item.TenSanPham"
+                                             loading="lazy" />
+                                    }
+                                    else
+                                    {
+                                        <div class="ar-product-image ar-placeholder">
+
+                                            <i class="bi bi-image"></i>
+
+                                        </div>
+                                    }
+
+                                    <div>
+
+                                        <strong>
+                                            @item.TenSanPham
+                                        </strong>
+
+                                        <small>
+                                            Mã SP: @item.MaSanPham
+                                        </small>
+
+                                    </div>
+
+                                </div>
+
+                            </td>
+
+                            <td>
+
+                                <div class="ar-stars">
+
+                                    @for (int i = 1; i <= 5; i++)
+                                    {
+                                        <i class="bi @(i <= item.SoSao
+                                            ? "bi-star-fill"
+                                            : "bi-star")"></i>
+                                }
+
+                            </div>
+
+                            <div class="ar-review-content">
+                                @item.NoiDungRutGon
+                            </div>
+
+                        </td>
+
+                        <td>
+
+                            @item.NgayDanhGia.ToString("dd/MM/yyyy")
+
+                            <small class="d-block text-muted">
+
+                                @item.NgayDanhGia.ToString("HH:mm")
+
+                            </small>
+
+                        </td>
+
+                        <td>
+
+                            <span class="ar-status @(item.TrangThai
+                                  ? "ar-status-visible"
+                                  : "ar-status-hidden")">
+
+                                <i class="bi @(item.TrangThai
+                                    ? "bi-eye"
+                                    : "bi-eye-slash")"></i>
+
+                                @item.TenTrangThai
+
+                            </span>
+
+                        </td>
+
+                        <td>
+
+                            <div class="ar-row-actions">
+
+                                <a asp-action="Details"
+                                   asp-route-id="@item.MaDanhGia"
+                                   class="btn btn-sm btn-outline-primary"
+                                   title="Xem chi tiết"
+                                   aria-label="Xem chi tiết">
+
+                                    <i class="bi bi-eye"></i>
+
+                                </a>
+
+                                <button type="button"
+                                        class="btn btn-sm js-admin-review-toggle @(item.TrangThai
+                                            ? "btn-outline-danger"
+                                            : "btn-outline-success")"
+                                        data-review-id="@item.MaDanhGia"
+                                        data-next-status="@(!item.TrangThai ? "true" : "false")"
+                                        title="@(item.TrangThai
+                                            ? "Ẩn đánh giá"
+                                            : "Khôi phục đánh giá")">
+
+                                    <i class="bi @(item.TrangThai
+                                        ? "bi-eye-slash"
+                                        : "bi-check-circle")"></i>
+
+                                    @(item.TrangThai ? "Ẩn" : "Hiện")
+
+                                </button>
+
+                            </div>
+
+                        </td>
+
+                    </tr>
+                }
+
+            </tbody>
+
+        </table>
+
+    </div>
+}
+
+
+<!-- 7. PHAN TRANG -->
+@if (Model.TongSoTrang > 1)
+{
+    var startPage = Math.Max(1, Model.TrangHienTai - 2);
+
+    var endPage = Math.Min(
+        Model.TongSoTrang,
+        Model.TrangHienTai + 2
+    );
+
+    <div class="ar-pagination">
+
+        @if (Model.TrangHienTai > 1)
+        {
+            <a asp-action="Index"
+               asp-route-page="@(Model.TrangHienTai - 1)"
+               asp-route-keyword="@Model.Keyword"
+               asp-route-soSao="@Model.SoSao"
+               asp-route-trangThai="@Model.TrangThai"
+               asp-route-tuNgay="@Model.TuNgay?.ToString("yyyy-MM-dd")"
+               asp-route-denNgay="@Model.DenNgay?.ToString("yyyy-MM-dd")"
+               asp-route-sapXep="@Model.SapXep">
+
+                <i class="bi bi-chevron-left"></i>
+
+            </a>
+        }
+
+        @for (int i = startPage; i <= endPage; i++)
+        {
+            <a asp-action="Index"
+               asp-route-page="@i"
+               asp-route-keyword="@Model.Keyword"
+               asp-route-soSao="@Model.SoSao"
+               asp-route-trangThai="@Model.TrangThai"
+               asp-route-tuNgay="@Model.TuNgay?.ToString("yyyy-MM-dd")"
+               asp-route-denNgay="@Model.DenNgay?.ToString("yyyy-MM-dd")"
+               asp-route-sapXep="@Model.SapXep"
+               class="@(i == Model.TrangHienTai ? "active" : "")">
+
+                @i
+
+            </a>
+        }
+
+        @if (Model.TrangHienTai < Model.TongSoTrang)
+        {
+            <a asp-action="Index"
+               asp-route-page="@(Model.TrangHienTai + 1)"
+               asp-route-keyword="@Model.Keyword"
+               asp-route-soSao="@Model.SoSao"
+               asp-route-trangThai="@Model.TrangThai"
+               asp-route-tuNgay="@Model.TuNgay?.ToString("yyyy-MM-dd")"
+               asp-route-denNgay="@Model.DenNgay?.ToString("yyyy-MM-dd")"
+               asp-route-sapXep="@Model.SapXep">
+
+                <i class="bi bi-chevron-right"></i>
+
+            </a>
+        }
+
+    </div>
+
+    <div class="ar-page-info">
+
+        Trang @Model.TrangHienTai
+        / @Model.TongSoTrang
+
+    </div>
+}
+
+</div>
+
+</div>

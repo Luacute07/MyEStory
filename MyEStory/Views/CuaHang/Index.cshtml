@@ -1,0 +1,786 @@
+﻿@model MyEStory.Models.ViewModels.DanhSachSanPhamViewModel
+
+@using System.Globalization
+@using System.Linq
+
+@{
+    ViewData["Title"] = "Tất cả sản phẩm";
+
+    Layout = "~/Views/Shared/_StoreLayout.cshtml";
+
+    var culture = CultureInfo.InvariantCulture;
+
+    var trangBatDau = Math.Max(
+        1,
+        Model.TrangHienTai - 2
+    );
+
+    var trangKetThuc = Math.Min(
+        Model.TongSoTrang,
+        Model.TrangHienTai + 2
+    );
+
+    // Tạo URL phân trang và giữ nguyên bộ lọc
+    string? TaoUrlTrang(int trang)
+    {
+        return Url.Action(
+            "Index",
+            "CuaHang",
+            new
+            {
+                keyword = Model.Keyword,
+
+                maDanhMuc = Model.MaDanhMuc,
+
+                giaTu = Model.GiaTu?.ToString(culture),
+
+                giaDen = Model.GiaDen?.ToString(culture),
+
+                conHang = Model.ConHang,
+
+                khuyenMai = Model.KhuyenMai,
+
+                sapXep = Model.SapXep,
+
+                trang = trang
+            }
+        );
+    }
+}
+
+<!-- ====================================== -->
+<!-- 1. BREADCRUMB -->
+<!-- ====================================== -->
+
+<nav class="shop-breadcrumb"
+     aria-label="Đường dẫn">
+
+    <a asp-controller="Home"
+       asp-action="Index">
+
+        <i class="bi bi-house-door"></i>
+
+        Trang chủ
+
+    </a>
+
+    <i class="bi bi-chevron-right"></i>
+
+    <span>Tất cả sản phẩm</span>
+
+    @if (!string.IsNullOrWhiteSpace(
+        Model.TenDanhMucDangChon))
+    {
+        <i class="bi bi-chevron-right"></i>
+
+        <span>@Model.TenDanhMucDangChon</span>
+    }
+
+</nav>
+
+<!-- ====================================== -->
+<!-- 2. TIÊU ĐỀ -->
+<!-- ====================================== -->
+
+<div class="shop-page-heading">
+
+    <div>
+
+        <h1>
+
+            <i class="bi bi-bag-check"></i>
+
+            Cửa hàng MYEStore
+
+        </h1>
+
+        <p>
+            Khám phá sản phẩm và lựa chọn
+            những ưu đãi phù hợp với bạn.
+        </p>
+
+    </div>
+
+    <a asp-controller="Home"
+       asp-action="Index"
+       class="shop-back-home">
+
+        <i class="bi bi-arrow-left"></i>
+
+        Trang chủ
+
+    </a>
+
+</div>
+
+<!-- ====================================== -->
+<!-- 3. BỐ CỤC CỬA HÀNG -->
+<!-- ====================================== -->
+
+<div class="shop-layout">
+
+    <!-- ================================== -->
+    <!-- 4. SIDEBAR BỘ LỌC -->
+    <!-- ================================== -->
+
+    <aside class="shop-sidebar">
+
+        <div class="shop-sidebar-heading">
+
+            <h2>
+
+                <i class="bi bi-funnel"></i>
+
+                Bộ lọc tìm kiếm
+
+            </h2>
+
+            <button type="button"
+                    id="shopFilterToggle"
+                    class="shop-filter-toggle"
+                    aria-expanded="true"
+                    aria-controls="shopFilterForm">
+
+                <i class="bi bi-chevron-up"></i>
+
+            </button>
+
+        </div>
+
+        <form asp-controller="CuaHang"
+              asp-action="Index"
+              method="get"
+              id="shopFilterForm">
+
+            <input type="hidden"
+                   name="trang"
+                   value="1" />
+
+            <input type="hidden"
+                   name="sapXep"
+                   value="@Model.SapXep"
+                   id="shopSortValue" />
+
+            <!-- TÌM KIẾM -->
+
+            <div class="shop-filter-group">
+
+                <h3>Tìm kiếm</h3>
+
+                <div class="shop-filter-search">
+
+                    <input type="search"
+                           name="keyword"
+                           value="@Model.Keyword"
+                           placeholder="Tên sản phẩm..." />
+
+                    <i class="bi bi-search"></i>
+
+                </div>
+
+            </div>
+
+            <!-- DANH MỤC -->
+
+            <div class="shop-filter-group">
+
+                <h3>
+
+                    <i class="bi bi-grid"></i>
+
+                    Danh mục
+
+                </h3>
+
+                <div class="shop-category-list">
+
+                    <label class="shop-check-option">
+
+                        <input type="radio"
+                               name="maDanhMuc"
+                               value=""
+                               checked="@(!Model.MaDanhMuc.HasValue)" />
+
+                        <span>Tất cả sản phẩm</span>
+
+                    </label>
+
+                    @foreach (var item in Model.DanhMucs)
+                    {
+                        <label class="shop-check-option">
+
+                            <input type="radio"
+                                   name="maDanhMuc"
+                                   value="@item.MaDanhMuc"
+                                   checked="@(Model.MaDanhMuc == item.MaDanhMuc)" />
+
+                            <span>
+                                @item.TenDanhMuc
+                            </span>
+
+                        </label>
+                    }
+
+                </div>
+
+            </div>
+
+            <!-- KHOẢNG GIÁ -->
+
+            <div class="shop-filter-group">
+
+                <h3>
+
+                    <i class="bi bi-cash-stack"></i>
+
+                    Khoảng giá
+
+                </h3>
+
+                <div class="shop-price-input">
+
+                    <label for="shopMinPrice">
+                        Giá từ
+                    </label>
+
+                    <div>
+
+                        <input type="number"
+                               name="giaTu"
+                               id="shopMinPrice"
+                               min="0"
+                               step="any"
+                               value="@(Model.GiaTu?.ToString(culture))"
+                               placeholder="0" />
+
+                        <span>đ</span>
+
+                    </div>
+
+                </div>
+
+                <div class="shop-price-input">
+
+                    <label for="shopMaxPrice">
+                        Giá đến
+                    </label>
+
+                    <div>
+
+                        <input type="number"
+                               name="giaDen"
+                               id="shopMaxPrice"
+                               min="0"
+                               step="any"
+                               value="@(Model.GiaDen?.ToString(culture))"
+                               placeholder="Không giới hạn" />
+
+                        <span>đ</span>
+
+                    </div>
+
+                </div>
+
+                <small class="shop-filter-hint">
+
+                    Lọc theo giá bán sau khuyến mãi.
+
+                </small>
+
+                <div id="shopPriceError"
+                     class="shop-price-error"
+                     role="alert"
+                     hidden>
+                </div>
+
+                <!-- MỨC GIÁ NHANH -->
+
+                <div class="shop-quick-prices">
+
+                    <button type="button"
+                            data-shop-min="0"
+                            data-shop-max="500000">
+
+                        Dưới 500.000 đ
+
+                    </button>
+
+                    <button type="button"
+                            data-shop-min="500000"
+                            data-shop-max="1000000">
+
+                        500.000 - 1 triệu
+
+                    </button>
+
+                    <button type="button"
+                            data-shop-min="1000000"
+                            data-shop-max="3000000">
+
+                        1 - 3 triệu
+
+                    </button>
+
+                    <button type="button"
+                            data-shop-min="3000000"
+                            data-shop-max="">
+
+                        Từ 3 triệu
+
+                    </button>
+
+                </div>
+
+            </div>
+
+            <!-- TÌNH TRẠNG SẢN PHẨM -->
+
+            <div class="shop-filter-group">
+
+                <h3>
+
+                    <i class="bi bi-box-seam"></i>
+
+                    Tình trạng sản phẩm
+
+                </h3>
+
+                <label class="shop-check-option">
+
+                    <input type="checkbox"
+                           name="conHang"
+                           value="true"
+                           checked="@Model.ConHang" />
+
+                    <span>Chỉ hiện sản phẩm còn hàng</span>
+
+                </label>
+
+                <label class="shop-check-option">
+
+                    <input type="checkbox"
+                           name="khuyenMai"
+                           value="true"
+                           checked="@Model.KhuyenMai" />
+
+                    <span>Đang giảm giá</span>
+
+                </label>
+
+            </div>
+
+            <!-- NÚT ÁP DỤNG -->
+
+            <div class="shop-filter-actions">
+
+                <button type="submit"
+                        class="shop-apply-btn">
+
+                    <i class="bi bi-funnel-fill"></i>
+
+                    Áp dụng bộ lọc
+
+                </button>
+
+                <a asp-controller="CuaHang"
+                   asp-action="Index"
+                   class="shop-reset-btn">
+
+                    <i class="bi bi-arrow-counterclockwise"></i>
+
+                    Xóa bộ lọc
+
+                </a>
+
+            </div>
+
+        </form>
+
+    </aside>
+
+    <!-- ================================== -->
+    <!-- 5. NỘI DUNG DANH SÁCH -->
+    <!-- ================================== -->
+
+    <section class="shop-content">
+
+        <!-- THÔNG TIN KẾT QUẢ -->
+
+        <div class="shop-result-heading">
+
+            <div>
+
+                @if (!string.IsNullOrWhiteSpace(Model.Keyword))
+                {
+                    <h2>
+
+                        Kết quả tìm kiếm:
+                        "@Model.Keyword"
+
+                    </h2>
+                }
+                else if (!string.IsNullOrWhiteSpace(
+                    Model.TenDanhMucDangChon))
+                {
+                    <h2>
+                        @Model.TenDanhMucDangChon
+                    </h2>
+                }
+                else
+                {
+                    <h2>Tất cả sản phẩm</h2>
+                }
+
+                <p>
+
+                    Tìm thấy
+
+                    <strong>@Model.TongSanPham</strong>
+
+                    sản phẩm
+
+                </p>
+
+            </div>
+
+            @if (Model.DangLoc)
+            {
+                <a asp-controller="CuaHang"
+                   asp-action="Index"
+                   class="shop-clear-link">
+
+                    <i class="bi bi-x-circle"></i>
+
+                    Xóa bộ lọc
+
+                </a>
+            }
+
+        </div>
+
+        <!-- BỘ LỌC ĐANG SỬ DỤNG -->
+        @if (Model.DangLoc)
+        {
+            <div class="shop-active-filters">
+
+                <span class="shop-active-label">
+                    Đang lọc:
+                </span>
+
+                @if (!string.IsNullOrWhiteSpace(Model.Keyword))
+                {
+                    <span class="shop-filter-tag">
+
+                        <i class="bi bi-search"></i>
+
+                        @Model.Keyword
+
+                    </span>
+                }
+
+                @if (!string.IsNullOrWhiteSpace(
+                    Model.TenDanhMucDangChon))
+                {
+                    <span class="shop-filter-tag">
+
+                        @Model.TenDanhMucDangChon
+
+                    </span>
+                }
+
+                @if (Model.GiaTu.HasValue)
+                {
+                    <span class="shop-filter-tag">
+
+                        Từ @Model.GiaTu.Value.ToString("N0") đ
+
+                    </span>
+                }
+
+                @if (Model.GiaDen.HasValue)
+                {
+                    <span class="shop-filter-tag">
+
+                        Đến @Model.GiaDen.Value.ToString("N0") đ
+
+                    </span>
+                }
+
+                @if (Model.ConHang)
+                {
+                    <span class="shop-filter-tag">
+                        Còn hàng
+                    </span>
+                }
+
+                @if (Model.KhuyenMai)
+                {
+                    <span class="shop-filter-tag">
+                        Khuyến mãi
+                    </span>
+                }
+
+            </div>
+        }
+
+        <!-- SẮP XẾP -->
+
+        <div class="shop-sortbar">
+
+            <div class="shop-sort-options">
+
+                <span>Sắp xếp theo:</span>
+
+                <button type="button"
+                        data-shop-sort="moinhat"
+                        class="shop-sort-btn @(Model.SapXep == "moinhat" ? "active" : "")">
+
+                    Mới nhất
+
+                </button>
+
+                <button type="button"
+                        data-shop-sort="phobien"
+                        class="shop-sort-btn @(Model.SapXep == "phobien" ? "active" : "")">
+
+                    Phổ biến
+
+                </button>
+
+                <button type="button"
+                        data-shop-sort="giamgianhieu"
+                        class="shop-sort-btn @(Model.SapXep == "giamgianhieu" ? "active" : "")">
+
+                    Giảm giá nhiều
+
+                </button>
+
+                <select id="shopPriceSort"
+                        class="shop-sort-select"
+                        aria-label="Sắp xếp theo giá">
+
+                    <option value=""
+                            selected="@(Model.SapXep != "giatang" && Model.SapXep != "giagiam")">
+
+                        Giá
+
+                    </option>
+
+                    <option value="giatang"
+                            selected="@(Model.SapXep == "giatang")">
+
+                        Giá: Thấp đến cao
+
+                    </option>
+
+                    <option value="giagiam"
+                            selected="@(Model.SapXep == "giagiam")">
+
+                        Giá: Cao đến thấp
+
+                    </option>
+
+                </select>
+
+            </div>
+
+            @if (Model.TongSoTrang > 0)
+            {
+                <div class="shop-page-indicator">
+
+                    <strong>
+                        @Model.TrangHienTai
+                    </strong>
+
+                    / @Model.TongSoTrang
+
+                </div>
+            }
+
+        </div>
+
+        <!-- THÔNG BÁO LỖI -->
+        @if (!string.IsNullOrWhiteSpace(Model.ThongBao))
+        {
+            <div class="shop-warning">
+
+                <i class="bi bi-exclamation-triangle"></i>
+
+                @Model.ThongBao
+
+            </div>
+        }
+
+        <!-- DANH SÁCH SẢN PHẨM -->
+        @if (Model.SanPhams.Any())
+        {
+            <div class="store-product-grid shop-product-grid">
+
+                @foreach (var item in Model.SanPhams)
+                {
+                    <partial name="~/Views/Home/_ProductCard.cshtml"
+                             model="item" />
+                }
+
+            </div>
+
+            <!-- THÔNG TIN PHÂN TRANG -->
+
+            <div class="shop-pagination-info">
+
+                Hiển thị
+
+                <strong>@Model.SanPhamBatDau</strong>
+
+                -
+
+                <strong>@Model.SanPhamKetThuc</strong>
+
+                trong tổng số
+
+                <strong>@Model.TongSanPham</strong>
+
+                sản phẩm
+
+            </div>
+
+            <!-- PHÂN TRANG -->
+            @if (Model.TongSoTrang > 1)
+            {
+                <nav class="shop-pagination"
+                     aria-label="Phân trang sản phẩm">
+
+                    <!-- TRANG TRƯỚC -->
+                    @if (Model.CoTrangTruoc)
+                    {
+                        <a href="@TaoUrlTrang(Model.TrangHienTai - 1)"
+                           aria-label="Trang trước">
+
+                            <i class="bi bi-chevron-left"></i>
+
+                        </a>
+                    }
+                    else
+                    {
+                        <span class="disabled">
+
+                            <i class="bi bi-chevron-left"></i>
+
+                        </span>
+                    }
+
+                    <!-- TRANG ĐẦU -->
+                    @if (trangBatDau > 1)
+                    {
+                        <a href="@TaoUrlTrang(1)">
+                            1
+                        </a>
+
+                        @if (trangBatDau > 2)
+                        {
+                            <span class="shop-page-dots">
+                                ...
+                            </span>
+                        }
+                    }
+
+                    <!-- DANH SÁCH SỐ TRANG -->
+                    @for (int i = trangBatDau;
+                                              i <= trangKetThuc;
+                                              i++)
+                    {
+                        if (i == Model.TrangHienTai)
+                        {
+                            <span class="active"
+                                  aria-current="page">
+
+                                @i
+
+                            </span>
+                        }
+                        else
+                        {
+                            <a href="@TaoUrlTrang(i)">
+
+                                @i
+
+                            </a>
+                        }
+                    }
+
+                    <!-- TRANG CUỐI -->
+                    @if (trangKetThuc < Model.TongSoTrang)
+                    {
+                        @if (trangKetThuc < Model.TongSoTrang - 1)
+                        {
+                            <span class="shop-page-dots">
+                                ...
+                            </span>
+                        }
+
+                        <a href="@TaoUrlTrang(Model.TongSoTrang)">
+
+                            @Model.TongSoTrang
+
+                        </a>
+                    }
+
+                    <!-- TRANG SAU -->
+                    @if (Model.CoTrangSau)
+                    {
+                        <a href="@TaoUrlTrang(Model.TrangHienTai + 1)"
+                           aria-label="Trang sau">
+
+                            <i class="bi bi-chevron-right"></i>
+
+                        </a>
+                    }
+                    else
+                    {
+                        <span class="disabled">
+
+                            <i class="bi bi-chevron-right"></i>
+
+                        </span>
+                    }
+
+                </nav>
+            }
+        }
+        else
+        {
+            <!-- KHÔNG CÓ SẢN PHẨM -->
+
+            <div class="shop-empty">
+
+                <div class="shop-empty-icon">
+
+                    <i class="bi bi-search"></i>
+
+                </div>
+
+                <h3>Không tìm thấy sản phẩm</h3>
+
+                <p>
+
+                    Vui lòng thử lại với từ khóa
+                    hoặc điều kiện lọc khác.
+
+                </p>
+
+                <a asp-controller="CuaHang"
+                   asp-action="Index"
+                   class="shop-apply-btn">
+
+                    <i class="bi bi-arrow-counterclockwise"></i>
+
+                    Xem tất cả sản phẩm
+
+                </a>
+
+            </div>
+        }
+
+    </section>
+
+</div>

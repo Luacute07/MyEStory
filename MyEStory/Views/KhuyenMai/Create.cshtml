@@ -1,0 +1,61 @@
+﻿@model MyEStory.Models.ViewModels.CapNhatMaGiamGiaViewModel
+
+@{
+    ViewData["Title"] = "Thêm mã giảm giá";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="admin-page-heading">
+
+    <div>
+
+        <h1 class="admin-page-title">
+            Thêm mã giảm giá
+        </h1>
+
+        <p class="admin-page-subtitle">
+            Tạo chương trình ưu đãi mới cho khách hàng
+        </p>
+
+    </div>
+
+    <a asp-action="Index"
+       class="btn btn-outline-secondary">
+
+        <i class="bi bi-arrow-left"></i>
+        Quay lại
+
+    </a>
+
+</div>
+
+<form asp-action="Create"
+      method="post"
+      id="mgVoucherForm">
+
+    @Html.AntiForgeryToken()
+
+    <partial name="~/Views/KhuyenMai/_Form.cshtml"
+             model="Model" />
+
+    <div class="mg-form-footer">
+
+        <a asp-action="Index"
+           class="btn btn-outline-secondary">
+
+            <i class="bi bi-x-circle"></i>
+            Hủy bỏ
+
+        </a>
+
+        <button type="submit"
+                class="btn admin-btn-primary">
+
+            <i class="bi bi-save"></i>
+            Lưu mã giảm giá
+
+        </button>
+
+    </div>
+
+</form>

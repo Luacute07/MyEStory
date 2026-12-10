@@ -1,0 +1,363 @@
+﻿@using System.Linq
+@model IEnumerable<MyEStory.Models.ViewModels.KhachHangViewModel>
+
+@{
+    ViewData["Title"] = "Quản lý khách hàng";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+
+    int stt = 1;
+    bool? trangThai = ViewBag.TrangThai;
+}
+
+<div class="admin-page-heading">
+    <div>
+        <h1 class="admin-page-title">
+            Quản lý khách hàng
+        </h1>
+
+        <p class="admin-page-subtitle">
+            Theo dõi và quản lý tài khoản khách hàng MYEStore
+        </p>
+    </div>
+</div>
+
+<!-- THONG BAO -->
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">
+        <i class="bi bi-check-circle"></i>
+        @TempData["Success"]
+    </div>
+}
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">
+        <i class="bi bi-exclamation-circle"></i>
+        @TempData["Error"]
+    </div>
+}
+
+<!-- THONG KE KHACH HANG -->
+
+<div class="row g-3 mb-4">
+
+    <div class="col-xl-3 col-md-6">
+        <div class="kh-stat-card">
+
+            <div class="kh-stat-icon kh-green">
+                <i class="bi bi-people"></i>
+            </div>
+
+            <div>
+                <span>Tổng khách hàng</span>
+                <h3>@ViewBag.TongKhachHang</h3>
+            </div>
+
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6">
+        <div class="kh-stat-card">
+
+            <div class="kh-stat-icon kh-blue">
+                <i class="bi bi-person-check"></i>
+            </div>
+
+            <div>
+                <span>Đang hoạt động</span>
+                <h3>@ViewBag.DangHoatDong</h3>
+            </div>
+
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6">
+        <div class="kh-stat-card">
+
+            <div class="kh-stat-icon kh-red">
+                <i class="bi bi-person-lock"></i>
+            </div>
+
+            <div>
+                <span>Bị khóa</span>
+                <h3>@ViewBag.BiKhoa</h3>
+            </div>
+
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6">
+        <div class="kh-stat-card">
+
+            <div class="kh-stat-icon kh-purple">
+                <i class="bi bi-person-plus"></i>
+            </div>
+
+            <div>
+                <span>Đăng ký tháng này</span>
+                <h3>@ViewBag.DangKyThangNay</h3>
+            </div>
+
+        </div>
+    </div>
+
+</div>
+
+<!-- DANH SACH KHACH HANG -->
+
+<div class="kh-card">
+
+    <h5 class="kh-card-title">
+        <i class="bi bi-people"></i>
+        Danh sách khách hàng
+    </h5>
+
+    <!-- TIM KIEM VA BO LOC -->
+
+    <form asp-action="Index"
+          method="get"
+          class="row g-3 mb-4">
+
+        <div class="col-lg-6">
+
+            <input type="search"
+                   name="keyword"
+                   value="@ViewBag.Keyword"
+                   class="form-control"
+                   placeholder="Tìm họ tên, email, số điện thoại..." />
+
+        </div>
+
+        <div class="col-lg-3">
+
+            <select name="trangThai"
+                    class="form-select">
+
+                <option value="">
+                    Tất cả trạng thái
+                </option>
+
+                <option value="true"
+                        selected="@(trangThai == true)">
+                    Đang hoạt động
+                </option>
+
+                <option value="false"
+                        selected="@(trangThai == false)">
+                    Bị khóa
+                </option>
+
+            </select>
+
+        </div>
+
+        <div class="col-lg-3 d-flex gap-2">
+
+            <button type="submit"
+                    class="admin-btn-primary">
+
+                <i class="bi bi-search"></i>
+                Tìm kiếm
+
+            </button>
+
+            <a asp-action="Index"
+               class="btn btn-outline-secondary"
+               title="Làm mới">
+
+                <i class="bi bi-arrow-clockwise"></i>
+
+            </a>
+
+        </div>
+
+    </form>
+
+    <!-- BANG KHACH HANG -->
+
+    <div class="table-responsive">
+
+        <table class="table kh-table align-middle">
+
+            <thead>
+                <tr>
+                    <th>STT</th>
+                    <th>Khách hàng</th>
+                    <th>Số điện thoại</th>
+                    <th>Ngày đăng ký</th>
+                    <th>Đơn hàng</th>
+                    <th>Giá trị đơn hàng</th>
+                    <th>Trạng thái</th>
+                    <th>Thao tác</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                @if (!Model.Any())
+                {
+                    <tr>
+                        <td colspan="8"
+                            class="text-center py-5 text-muted">
+
+                            <i class="bi bi-people fs-1"></i>
+
+                            <p class="mt-2 mb-0">
+                                Không tìm thấy khách hàng.
+                            </p>
+
+                        </td>
+                    </tr>
+                }
+                else
+                {
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+
+                            <td>@(stt++)</td>
+
+                            <td>
+
+                                <div class="kh-customer">
+
+                                    @if (!string.IsNullOrWhiteSpace(item.AnhDaiDien))
+                                    {
+                                        <img src="@Url.Content(item.AnhDaiDien)"
+                                             alt="@item.HoTen"
+                                             class="kh-avatar" />
+                                    }
+                                    else
+                                    {
+                                        <div class="kh-avatar-default">
+
+                                            <i class="bi bi-person-fill"></i>
+
+                                        </div>
+                                    }
+
+                                    <div>
+
+                                        <strong>
+                                            @item.HoTen
+                                        </strong>
+
+                                        <small class="d-block text-muted">
+                                            @item.Email
+                                        </small>
+
+                                        <small class="text-muted">
+                                            KH#@item.MaNguoiDung
+                                        </small>
+
+                                    </div>
+
+                                </div>
+
+                            </td>
+
+                            <td class="text-nowrap">
+
+                                @(item.SoDienThoai ?? "Chưa cập nhật")
+
+                            </td>
+
+                            <td class="text-nowrap">
+
+                                @item.NgayTao.ToString("dd/MM/yyyy")
+
+                            </td>
+
+                            <td>
+
+                                <span class="kh-order-count">
+                                    @item.SoLuongDonHang
+                                </span>
+
+                            </td>
+
+                            <td class="text-nowrap kh-money">
+
+                                @item.TongGiaTriDonHang.ToString("N0") đ
+
+                            </td>
+
+                            <td>
+
+                                <span class="kh-status @(item.TrangThai ? "kh-status-active" : "kh-status-locked")">
+
+                                    @item.TenTrangThai
+
+                                </span>
+
+                            </td>
+
+                            <td>
+
+                                <div class="kh-actions">
+
+                                    <!-- XEM CHI TIET -->
+
+                                    <a asp-action="Details"
+                                       asp-route-id="@item.MaNguoiDung"
+                                       class="kh-action kh-purple"
+                                       title="Xem chi tiết">
+
+                                        <i class="bi bi-eye"></i>
+
+                                    </a>
+
+                                    <!-- CHINH SUA -->
+
+                                    <a asp-action="Edit"
+                                       asp-route-id="@item.MaNguoiDung"
+                                       class="kh-action kh-blue"
+                                       title="Chỉnh sửa">
+
+                                        <i class="bi bi-pencil-square"></i>
+
+                                    </a>
+
+                                    <!-- KHOA / MO KHOA -->
+
+                                    <form asp-action="ToggleStatus"
+                                          asp-route-id="@item.MaNguoiDung"
+                                          method="post"
+                                          class="kh-toggle-form"
+                                          data-customer-name="@item.HoTen"
+                                          data-active="@(item.TrangThai ? "true" : "false")">
+
+                                        @Html.AntiForgeryToken()
+
+                                        <button type="submit"
+                                                class="kh-action @(item.TrangThai ? "kh-red" : "kh-green")"
+                                                title="@(item.TrangThai ? "Khóa tài khoản" : "Mở khóa tài khoản")">
+
+                                            <i class="bi @(item.TrangThai ? "bi-lock" : "bi-unlock")"></i>
+
+                                        </button>
+
+                                    </form>
+
+                                </div>
+
+                            </td>
+
+                        </tr>
+                    }
+                }
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    <div class="text-muted mt-3">
+
+        Hiển thị @Model.Count() / @ViewBag.TongKhachHang khách hàng
+
+    </div>
+
+</div>

@@ -1,0 +1,202 @@
+﻿<!-- ==========================================
+     POPUP DANH GIA SAN PHAM
+========================================== -->
+
+<div class="modal fade"
+     id="orderReviewModal"
+     tabindex="-1"
+     aria-labelledby="orderReviewModalTitle"
+     aria-hidden="true"
+     data-add-url="@Url.Action("Them", "DanhGia")"
+     data-update-url="@Url.Action("CapNhat", "DanhGia")"
+     data-delete-url="@Url.Action("Xoa", "DanhGia")">
+
+    <div class="modal-dialog modal-dialog-centered">
+
+        <div class="modal-content order-review-modal-content">
+
+            <!-- TIEU DE -->
+
+            <div class="modal-header">
+
+                <h5 class="modal-title"
+                    id="orderReviewModalTitle">
+
+                    <i class="bi bi-star"></i>
+
+                    Đánh giá sản phẩm
+
+                </h5>
+
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="modal"
+                        aria-label="Đóng">
+                </button>
+
+            </div>
+
+
+            <!-- FORM DANH GIA -->
+
+            <form id="orderReviewForm">
+
+                @Html.AntiForgeryToken()
+
+                <input type="hidden"
+                       id="orderReviewProductId" />
+
+                <input type="hidden"
+                       id="orderReviewIsEdit"
+                       value="false" />
+
+                <input type="hidden"
+                       id="orderReviewRating"
+                       value="5" />
+
+
+                <div class="modal-body">
+
+                    <!-- THONG TIN SAN PHAM -->
+
+                    <div class="order-review-product">
+
+                        <div class="order-review-product-icon">
+
+                            <i class="bi bi-bag-check"></i>
+
+                        </div>
+
+                        <div>
+
+                            <strong id="orderReviewProductName">
+                                Tên sản phẩm
+                            </strong>
+
+                            <div class="order-review-purchased">
+
+                                <i class="bi bi-check-circle-fill"></i>
+
+                                Đã mua hàng
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- CHON SO SAO -->
+
+                    <div class="order-review-rating-box">
+
+                        <h6>Chất lượng sản phẩm</h6>
+
+                        <div class="order-review-stars"
+                             id="orderReviewStars">
+
+                            @for (int i = 1; i <= 5; i++)
+                            {
+                                <button type="button"
+                                        class="order-review-star active"
+                                        data-star="@i"
+                                        aria-label="@($"{i} sao")"
+                                        aria-pressed="@(i == 5 ? "true" : "false")">
+
+                                    <i class="bi bi-star-fill"></i>
+
+                                </button>
+                            }
+
+                        </div>
+
+                        <span id="orderReviewRatingText">
+
+                            Tuyệt vời
+
+                        </span>
+
+                    </div>
+
+
+                    <!-- NOI DUNG DANH GIA -->
+
+                    <div class="order-review-content-box">
+
+                        <label for="orderReviewContent">
+
+                            Nội dung đánh giá
+
+                        </label>
+
+                        <textarea id="orderReviewContent"
+                                  class="form-control"
+                                  rows="5"
+                                  maxlength="2000"
+                                  placeholder="Chia sẻ trải nghiệm của bạn về sản phẩm..."></textarea>
+
+                        <div class="order-review-counter">
+
+                            <span id="orderReviewCounter">0</span>/2000 ký tự
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- THONG BAO -->
+
+                    <div id="orderReviewMessage"
+                         class="alert d-none"
+                         role="status"
+                         aria-live="polite">
+                    </div>
+
+                </div>
+
+
+                <!-- CAC NUT CHUC NANG -->
+
+                <div class="modal-footer">
+
+                    <button type="button"
+                            id="orderReviewDeleteBtn"
+                            class="btn btn-outline-danger d-none">
+
+                        <i class="bi bi-trash"></i>
+
+                        Xóa đánh giá
+
+                    </button>
+
+                    <button type="button"
+                            class="btn btn-outline-secondary"
+                            data-bs-dismiss="modal">
+
+                        Hủy bỏ
+
+                    </button>
+
+                    <button type="submit"
+                            id="orderReviewSubmitBtn"
+                            class="btn order-review-submit">
+
+                        <i class="bi bi-send"></i>
+
+                        <span id="orderReviewSubmitText">
+
+                            Gửi đánh giá
+
+                        </span>
+
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>

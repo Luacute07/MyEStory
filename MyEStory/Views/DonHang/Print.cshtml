@@ -1,0 +1,366 @@
+﻿@model MyEStory.Models.ViewModels.ChiTietDonHangViewModel
+
+@{
+    Layout = null;
+
+    var donHang = Model.ThongTin;
+
+    int stt = 1;
+}
+
+@functions {
+    public string Tien(decimal? giaTri)
+    {
+        return giaTri.HasValue
+            ? giaTri.Value.ToString("N0") + " đ"
+            : "Chưa xác định";
+    }
+}
+
+<!DOCTYPE html>
+
+<html lang="vi">
+
+<head>
+
+    <meta charset="utf-8" />
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0" />
+
+    <title>Đơn hàng DH#@donHang.MaDonHang - MYEStore</title>
+
+    <link rel="stylesheet"
+          href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+
+    <link rel="stylesheet"
+          href="~/css/site.css"
+          asp-append-version="true" />
+
+    <style>
+        @@page {
+            size: A4;
+            margin: 15mm;
+        }
+    </style>
+
+</head>
+
+
+
+<body class="dh-print-body">
+
+    <!-- NUT IN -->
+
+    <div class="dh-print-toolbar">
+
+        <a asp-action="Details"
+           asp-route-id="@donHang.MaDonHang"
+           class="btn btn-outline-secondary">
+
+            Quay lại chi tiết
+
+        </a>
+
+        <button type="button"
+                class="btn dh-btn-primary"
+                data-dh-print>
+
+            In đơn hàng / Lưu PDF
+
+        </button>
+
+    </div>
+
+    <!-- NOI DUNG PHIEU -->
+
+    <main class="dh-print-sheet">
+
+        <header class="dh-print-header">
+
+            <h1>MYEStore</h1>
+
+            <p>HỆ THỐNG BÁN HÀNG TRỰC TUYẾN</p>
+
+        </header>
+
+        <div class="dh-print-title">
+
+            <h2>PHIẾU THÔNG TIN ĐƠN HÀNG</h2>
+
+            <p>
+
+                Mã đơn hàng: DH#@donHang.MaDonHang
+
+            </p>
+
+            <p>
+
+                Ngày đặt:
+                @donHang.NgayDat.ToString("dd/MM/yyyy HH:mm")
+
+            </p>
+
+            <p>
+
+                Trạng thái: @donHang.TenTrangThai
+
+            </p>
+
+        </div>
+
+        <!-- THONG TIN KHACH HANG -->
+
+        <section class="dh-print-section">
+
+            <h5>I. THÔNG TIN KHÁCH HÀNG</h5>
+
+            <p>
+                <strong>Khách hàng:</strong>
+                @donHang.HoTen
+            </p>
+
+            <p>
+                <strong>Email:</strong>
+                @donHang.Email
+            </p>
+
+            <p>
+                <strong>Người nhận:</strong>
+                @donHang.TenNguoiNhan
+            </p>
+
+            <p>
+                <strong>Điện thoại:</strong>
+                @donHang.SoDienThoai
+            </p>
+
+            <p>
+                <strong>Địa chỉ giao hàng:</strong>
+                @donHang.DiaChiGiaoHang
+            </p>
+
+            <p>
+                <strong>Phương thức thanh toán:</strong>
+                @(donHang.PhuongThucThanhToan ?? "Chưa có")
+            </p>
+
+            <p>
+                <strong>Trạng thái thanh toán:</strong>
+                @(donHang.TrangThaiThanhToan ?? "Chưa có giao dịch")
+            </p>
+
+        </section>
+
+        <!-- SAN PHAM -->
+
+        <section class="dh-print-section">
+
+            <h5>II. DANH SÁCH SẢN PHẨM</h5>
+
+            <table class="dh-print-table">
+
+                <thead>
+
+                    <tr>
+                        <th>STT</th>
+                        <th>Tên sản phẩm</th>
+                        <th>SL</th>
+                        <th>Đơn giá</th>
+                        <th>Giảm giá/đv</th>
+                        <th>Thành tiền</th>
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    @foreach (var item in Model.SanPhams)
+                    {
+                        <tr>
+
+                            <td class="text-center">
+                                @(stt++)
+                            </td>
+
+                            <td>@item.TenSanPham</td>
+
+                            <td class="text-center">
+                                @item.SoLuong
+                            </td>
+
+                            <td class="text-end">
+                                @Tien(item.DonGia)
+                            </td>
+
+                            <td class="text-end">
+                                @Tien(item.GiamGia)
+                            </td>
+
+                            <td class="text-end">
+                                @Tien(item.ThanhTien)
+                            </td>
+
+                        </tr>
+                    }
+
+                    @if (Model.SanPhams.Count == 0)
+                    {
+                        <tr>
+
+                            <td colspan="6"
+                                class="text-center">
+
+                                Không có sản phẩm.
+
+                            </td>
+
+                        </tr>
+                    }
+
+                </tbody>
+
+            </table>
+
+        </section>
+
+        <!-- TONG THANH TOAN -->
+
+        <div class="dh-print-summary">
+
+            <div class="dh-info-row">
+
+                <span>Tổng tiền hàng:</span>
+
+                <strong>@Tien(donHang.TongTienHang)</strong>
+
+            </div>
+
+            <div class="dh-info-row">
+
+                <span>Phí vận chuyển:</span>
+
+                <strong>@Tien(donHang.PhiVanChuyen)</strong>
+
+            </div>
+
+            <div class="dh-info-row">
+
+                <span>Tiền giảm giá:</span>
+
+                <strong>-@Tien(donHang.TienGiamGia)</strong>
+
+            </div>
+
+            <div class="dh-info-row">
+
+                <span>Mã giảm giá:</span>
+
+                <strong>
+                    @(Model.TenMaGiamGia ?? "Không sử dụng")
+                </strong>
+
+            </div>
+
+            <div class="dh-total">
+
+                <span>TỔNG THANH TOÁN:</span>
+
+                <strong>@Tien(donHang.TongThanhToan)</strong>
+
+            </div>
+
+        </div>
+
+        <!-- VAN CHUYEN -->
+        @if (Model.VanChuyen != null)
+        {
+            <section class="dh-print-section mt-4">
+
+                <h5>III. THÔNG TIN VẬN CHUYỂN</h5>
+
+                <p>
+                    <strong>Đơn vị vận chuyển:</strong>
+                    @(Model.VanChuyen.DonViVanChuyen ?? "Chưa có")
+                </p>
+
+                <p>
+                    <strong>Mã vận đơn:</strong>
+                    @(Model.VanChuyen.MaVanDon ?? "Chưa có")
+                </p>
+
+                <p>
+                    <strong>Trạng thái:</strong>
+                    @Model.VanChuyen.TrangThai
+                </p>
+
+            </section>
+        }
+
+        <!-- GHI CHU -->
+
+        <section class="dh-print-section mt-4">
+
+            <strong>Ghi chú:</strong>
+
+            <p class="dh-note">
+
+                @(string.IsNullOrWhiteSpace(donHang.GhiChu)
+                    ? "Không có ghi chú."
+                    : donHang.GhiChu)
+
+            </p>
+
+        </section>
+
+        <!-- CHU KY -->
+
+        <div class="dh-print-signatures">
+
+            <div>
+
+                <strong>Người nhận hàng</strong>
+
+                <p>(Ký, ghi rõ họ tên)</p>
+
+            </div>
+
+            <div>
+
+                <strong>Người lập phiếu</strong>
+
+                <p>(Ký, ghi rõ họ tên)</p>
+
+            </div>
+
+        </div>
+
+        <!-- FOOTER -->
+
+        <footer class="dh-print-footer">
+
+            <strong>
+                Cảm ơn quý khách đã mua sắm tại MYEStore!
+            </strong>
+
+            <p>
+                Phiếu thông tin đơn hàng,
+                không thay thế hóa đơn thuế.
+            </p>
+
+            <small>
+                Thời gian in:
+                @DateTime.Now.ToString("dd/MM/yyyy HH:mm:ss")
+            </small>
+
+        </footer>
+
+    </main>
+
+    <script src="~/js/site.js"
+            asp-append-version="true">
+    </script>
+
+</body>
+
+</html>
