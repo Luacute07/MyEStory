@@ -1,4 +1,6 @@
-﻿@{
+﻿@model MyEStory.Models.ViewModels.AdminDashboardViewModel
+@using System.Globalization
+@{
     ViewData["Title"] = "Tổng quan";
     Layout = "~/Views/Shared/_AdminLayout.cshtml";
 }
@@ -27,7 +29,7 @@
 
         <div>
             <p>Tổng sản phẩm</p>
-            <h3>0</h3>
+            <h3>@Model.TongSanPham</h3>
         </div>
 
     </div>
@@ -41,7 +43,7 @@
 
         <div>
             <p>Tổng đơn hàng</p>
-            <h3>0</h3>
+            <h3>@Model.TongDonHang</h3>
         </div>
 
     </div>
@@ -55,7 +57,7 @@
 
         <div>
             <p>Khách hàng</p>
-            <h3>0</h3>
+            <h3>@Model.TongKhachHang</h3>
         </div>
 
     </div>
@@ -69,7 +71,9 @@
 
         <div>
             <p>Tổng doanh thu</p>
-            <h3>0 đ</h3>
+            <h3>
+                @Model.TongDoanhThu.ToString("N0", CultureInfo.GetCultureInfo("vi-VN")) đ
+            </h3>
         </div>
 
     </div>
@@ -159,7 +163,6 @@
         <table class="table table-hover align-middle">
 
             <thead class="table-light">
-
                 <tr>
                     <th>Mã đơn hàng</th>
                     <th>Khách hàng</th>
@@ -168,21 +171,69 @@
                     <th>Trạng thái</th>
                     <th>Thao tác</th>
                 </tr>
-
             </thead>
 
             <tbody>
 
-                <tr>
+                @if (Model.DonHangGanDay.Any())
+                {
+                    foreach (var item in Model.DonHangGanDay)
+                    {
+                        var badgeClass = item.TrangThai switch
+                        {
+                            "Chờ xác nhận" => "bg-warning text-dark",
+                            "Đã xác nhận" => "bg-primary",
+                            "Đang chuẩn bị hàng" => "bg-info text-dark",
+                            "Đang giao hàng" => "bg-primary",
+                            "Hoàn thành" => "bg-success",
+                            "Đã hủy" => "bg-danger",
+                            _ => "bg-secondary"
+                        };
 
-                    <td colspan="6"
-                        class="text-center text-muted py-4">
+                        <tr>
+                            <td>
+                                <strong>#@item.MaDonHang</strong>
+                            </td>
 
-                        Chưa tải dữ liệu đơn hàng.
+                            <td>@item.TenKhachHang</td>
 
-                    </td>
+                            <td>
+                                @item.NgayDat.ToString("dd/MM/yyyy HH:mm")
+                            </td>
 
-                </tr>
+                            <td class="fw-semibold">
+                                @item.TongTien.ToString("N0", CultureInfo.GetCultureInfo("vi-VN")) đ
+                            </td>
+
+                            <td>
+                                <span class="badge @badgeClass">
+                                    @item.TrangThai
+                                </span>
+                            </td>
+
+                            <td>
+                                <a asp-controller="DonHang"
+                                   asp-action="Details"
+                                   asp-route-id="@item.MaDonHang"
+                                   class="btn btn-sm btn-outline-success">
+
+                                    <i class="bi bi-eye"></i>
+                                    Chi tiết
+
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="6"
+                            class="text-center text-muted py-4">
+                            Chưa có đơn hàng nào.
+                        </td>
+                    </tr>
+                }
 
             </tbody>
 
