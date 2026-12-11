@@ -1,0 +1,39 @@
+﻿# Visual Studio
+.vs/
+**/.vs/
+*.user
+*.suo
+
+# Build
+bin/
+obj/
+**/bin/
+**/obj/
+BuildHost-net472/
+BuildHost-netcore/
+
+# Git
+.git/
+.github/
+.gitignore
+
+# Database backup
+**/*.bak
+**/*.mdf
+**/*.ldf
+**/*.sql
+
+# Local configuration
+appsettings.Development.json
+appsettings.Local.json
+**/secrets.json
+.env
+.env.*
+
+# Logs
+**/*.log
+
+# Docker
+Dockerfile*
+docker-compose*
+.dockerignore
