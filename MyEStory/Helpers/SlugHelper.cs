@@ -8,7 +8,9 @@ using MyEStory.Models.Entities;
 namespace MyEStory.Helpers;
 
 public static class SlugHelper
+
 {
+    private const int MaxSlugLength = 45;
     // 1. CHUYEN TEN SAN PHAM THANH SLUG
     public static string GenerateSlug(string? text)
     {
@@ -50,12 +52,29 @@ public static class SlugHelper
             text = "san-pham";
 
         // Gioi han do dai
-        if (text.Length > 240)
-            text = text[..240].TrimEnd('-');
+        // Gioi han do dai slug
+        return LimitSlug(text, MaxSlugLength);
 
         return text;
     }
+    // GIOI HAN SLUG, UU TIEN KHONG CAT NGANG TU
+    private static string LimitSlug(
+        string slug,
+        int maxLength)
+    {
+        if (slug.Length <= maxLength)
+            return slug;
 
+        int lastDash = slug.LastIndexOf(
+            '-', maxLength - 1);
+
+        if (lastDash > 0)
+        {
+            return slug[..lastDash].TrimEnd('-');
+        }
+
+        return slug[..maxLength].TrimEnd('-');
+    }
     // 2. TAO SLUG KHONG TRUNG LAP
     public static async Task<string> GenerateUniqueSlugAsync(
         ApplicationDbContext context,
@@ -68,15 +87,28 @@ public static class SlugHelper
 
         int counter = 2;
 
-        while (await context.Set<SanPham>()
-            .AnyAsync(x =>
-                x.Slug == slug &&
-                (!maSanPham.HasValue ||
-                 x.MaSanPham != maSanPham.Value)))
-        {
-            slug = $"{baseSlug}-{counter}";
+        while (
+            await context.Set<SanPham>()
+                .AnyAsync(x =>
+                    x.Slug == slug &&
+                    (!maSanPham.HasValue ||
+                     x.MaSanPham != maSanPham.Value))
 
-            counter++;
+            ||
+
+            await context.Set<LichSuSlug>()
+                .AnyAsync(x => x.SlugCu == slug)
+        )
+        {
+            string suffix = $"-{counter}";
+
+            string shortSlug = LimitSlug(
+                baseSlug,
+                MaxSlugLength - suffix.Length);
+
+            slug = shortSlug + suffix;
+
+            counter++; ;
         }
 
         return slug;

@@ -188,7 +188,9 @@
                 {
                     <img id="detailMainImage"
                          src="@anhHienThi"
-                         alt="@Model.TenSanPham" />
+                         alt="@Model.TenSanPham"
+                         loading="eager"
+                         fetchpriority="high" />
                 }
 
                 <div id="detailImagePlaceholder"
@@ -216,8 +218,9 @@
                                 aria-pressed="@(i == 0 ? "true" : "false")">
 
                             <img src="@images[i]"
-                                 alt="Ảnh sản phẩm @(i + 1)" />
-
+                                 alt="@($"{Model.TenSanPham} - Ảnh {i + 1}")"
+                                 loading="lazy"
+                                 decoding="async" />
                         </button>
                     }
 
@@ -593,7 +596,7 @@
 
                 <div>
                     <i class="bi bi-credit-card"></i>
-                    <span>COD / PayPal (dự kiến)</span>
+                    <span>COD / PayPal / VNPay</span>
                 </div>
 
                 <div>

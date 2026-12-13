@@ -436,12 +436,15 @@ namespace MyEStory.Controllers
 
         [AllowAnonymous]
         [HttpGet("/san-pham/{slug}", Name = "ChiTietSanPhamSeo")]
-        public async Task<IActionResult> DetailsBySlug(string slug)
+        public async Task<IActionResult> DetailsBySlug(
+    string slug)
         {
+            // 1. KIEM TRA SLUG DAU VAO
+
             if (string.IsNullOrWhiteSpace(slug))
-            {
                 return NotFound();
-            }
+
+            // 2. TIM SAN PHAM THEO SLUG HIEN TAI
 
             var sanPham = await _context.Set<SanPham>()
                 .AsNoTracking()
@@ -456,25 +459,60 @@ namespace MyEStory.Controllers
                 })
                 .FirstOrDefaultAsync();
 
-            if (sanPham == null)
+            // 3. NEU TIM THAY SLUG HIEN TAI
+
+            if (sanPham != null)
             {
-                return NotFound();
+                // Chuan hoa chu hoa, chu thuong
+
+                if (!string.Equals(
+                    slug,
+                    sanPham.Slug,
+                    StringComparison.Ordinal))
+                {
+                    return RedirectToRoutePermanent(
+                        "ChiTietSanPhamSeo",
+                        new { slug = sanPham.Slug });
+                }
+
+                return await HienThiChiTiet(
+                    sanPham.MaSanPham);
             }
 
-            // Chuan hoa URL ve Slug goc
-            if (!string.Equals(
-                slug,
-                sanPham.Slug,
-                StringComparison.Ordinal))
+            // 4. TIM TRONG LICH SU SLUG CU
+
+            var lichSu = await _context.Set<LichSuSlug>()
+                .AsNoTracking()
+                .Where(x =>
+                    x.SlugCu == slug &&
+                    x.MaSanPhamNavigation.TrangThai &&
+                    x.MaSanPhamNavigation
+                        .MaDanhMucNavigation.TrangThai)
+                .Select(x => new
+                {
+                    SlugMoi =
+                        x.MaSanPhamNavigation.Slug
+                })
+                .FirstOrDefaultAsync();
+
+            // 5. CHUYEN HUONG 301 SANG SLUG MOI
+
+            if (lichSu != null &&
+                !string.IsNullOrWhiteSpace(lichSu.SlugMoi) &&
+                !string.Equals(
+                    slug,
+                    lichSu.SlugMoi,
+                    StringComparison.OrdinalIgnoreCase))
             {
                 return RedirectToRoutePermanent(
                     "ChiTietSanPhamSeo",
-                    new { slug = sanPham.Slug });
+                    new { slug = lichSu.SlugMoi });
             }
 
-            return await HienThiChiTiet(sanPham.MaSanPham);
-        }
+            // 6. KHONG TIM THAY SAN PHAM
 
+            return NotFound();
+        }
 
         // =========================================
         // HAM XU LY CHI TIET SAN PHAM DUNG CHUNG

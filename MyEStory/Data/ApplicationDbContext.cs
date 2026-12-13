@@ -33,7 +33,7 @@ public partial class ApplicationDbContext : DbContext
     public virtual DbSet<NhaCungCap> NhaCungCaps { get; set; }
 
     public virtual DbSet<SanPham> SanPhams { get; set; }
-
+    public virtual DbSet<LichSuSlug> LichSuSlugs{get;set;}
 
     public virtual DbSet<SanPhamYeuThich> SanPhamYeuThiches { get; set; }
 

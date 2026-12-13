@@ -11,6 +11,11 @@ namespace MyEStory.Services;
 public class SeoDataService
 {
     private readonly ApplicationDbContext _context;
+    private const int MaxTitleLength = 60;
+
+    private const int MaxDescriptionLength = 160;
+
+    private const string BrandSuffix = " | MYEStore";
 
     public SeoDataService(ApplicationDbContext context)
     {
@@ -48,8 +53,8 @@ public class SeoDataService
             // 2. TAO SEO TITLE
             if (string.IsNullOrWhiteSpace(sp.SeoTitle))
             {
-                sp.SeoTitle = LimitText(
-                    $"{sp.TenSanPham} | MYEStore", 60);
+                sp.SeoTitle =
+                    GenerateSeoTitle(sp.TenSanPham);
 
                 daThayDoi = true;
             }
@@ -65,8 +70,8 @@ public class SeoDataService
                            "tại MYEStore. Mua sắm trực tuyến " +
                            "dễ dàng và tiện lợi.";
                 }
-
-                sp.SeoDescription = LimitText(moTa, 160);
+                sp.SeoDescription =
+                LimitText(moTa, MaxDescriptionLength); sp.SeoDescription = LimitText(moTa, 160);
 
                 daThayDoi = true;
             }
@@ -104,9 +109,10 @@ public class SeoDataService
         // 2. TIEU DE SEO
         sanPham.SeoTitle =
             string.IsNullOrWhiteSpace(seoTitle)
-            ? LimitText(
-                $"{sanPham.TenSanPham} | MYEStore", 60)
-            : seoTitle.Trim();
+            ? GenerateSeoTitle(sanPham.TenSanPham)
+            : LimitText(
+                CleanText(seoTitle),
+                MaxTitleLength);
 
         // 3. MO TA SEO
         if (string.IsNullOrWhiteSpace(seoDescription))
@@ -121,15 +127,31 @@ public class SeoDataService
             }
 
             sanPham.SeoDescription =
-                LimitText(moTa, 160);
+                LimitText(moTa, MaxDescriptionLength);
         }
         else
         {
             sanPham.SeoDescription =
-                seoDescription.Trim();
+                LimitText(
+                    CleanText(seoDescription),
+                    MaxDescriptionLength);
         }
     }
+    // TAO TIEU DE SEO TU DONG
+    private static string GenerateSeoTitle(
+        string tenSanPham)
+    {
+        string ten = CleanText(tenSanPham);
 
+        if (string.IsNullOrWhiteSpace(ten))
+            ten = "Sản phẩm";
+
+        int maxNameLength =
+            MaxTitleLength - BrandSuffix.Length;
+
+        return LimitText(ten, maxNameLength)
+            + BrandSuffix;
+    }
     // LOAI BO THE HTML VA KHOANG TRANG THUA
     private static string CleanText(string? text)
     {
@@ -146,15 +168,31 @@ public class SeoDataService
     }
 
     // GIOI HAN DO DAI NOI DUNG
-    private static string LimitText(string text, int maxLength)
+    private static string LimitText(
+        string text,
+        int maxLength)
     {
+        if (string.IsNullOrWhiteSpace(text))
+            return string.Empty;
+
+        text = text.Trim();
+
+        if (maxLength <= 0)
+            return string.Empty;
+
         if (text.Length <= maxLength)
             return text;
 
-        int lastSpace = text.LastIndexOf(' ', maxLength - 3);
+        if (maxLength <= 3)
+            return text[..maxLength];
+
+        int cutLength = maxLength - 3;
+
+        int lastSpace =
+            text.LastIndexOf(' ', cutLength);
 
         if (lastSpace <= 0)
-            lastSpace = maxLength - 3;
+            lastSpace = cutLength;
 
         return text[..lastSpace].TrimEnd() + "...";
     }

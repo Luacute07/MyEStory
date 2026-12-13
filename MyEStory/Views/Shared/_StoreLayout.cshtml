@@ -27,7 +27,12 @@
     <meta name="viewport"
           content="width=device-width, initial-scale=1.0" />
 
-    <title>@ViewData["Title"] - MYEStore</title>
+<title>@(ViewData["Title"] ?? "MYEStore")</title>
+<!-- FAVICON MYESTORE -->
+<link rel="icon"
+      type="image/png"
+      href="~/images/logo.png"
+      asp-append-version="true" />
     <!-- SEO META DESCRIPTION -->
 @if (ViewData["MetaDescription"] is string description
     && !string.IsNullOrWhiteSpace(description))
@@ -83,9 +88,29 @@ else
               content="@ViewData["OgTitle"]" />
     }
 }
-    <meta name="description"
-          content="MYEStore - Mua sắm trực tuyến, đa dạng sản phẩm và ưu đãi hấp dẫn." />
+<!-- =====================================
+     TWITTER / X CARD SEO
+====================================== -->
 
+@if (ViewData["OgUrl"] is string twitterUrl
+    && !string.IsNullOrWhiteSpace(twitterUrl))
+{
+    <meta name="twitter:card"
+          content="summary_large_image" />
+
+    <meta name="twitter:title"
+          content="@ViewData["OgTitle"]" />
+
+    <meta name="twitter:description"
+          content="@ViewData["OgDescription"]" />
+
+    @if (ViewData["OgImage"] is string twitterImage
+        && !string.IsNullOrWhiteSpace(twitterImage))
+    {
+        <meta name="twitter:image"
+              content="@twitterImage" />
+    }
+}
     <link rel="stylesheet"
           href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
 
