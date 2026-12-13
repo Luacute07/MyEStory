@@ -7796,3 +7796,97 @@ function updateCount(count) {
     }
 
 })();
+// =========================================
+// MYESTORE - SOCIAL SHARE
+// =========================================
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    const message = document.getElementById(
+        "productShareMessage"
+    );
+
+    function showShareMessage(text) {
+
+        if (!message) return;
+
+        message.textContent = text;
+    }
+
+    async function copyShareUrl(url) {
+
+        if (!url) return false;
+
+        try {
+
+            await navigator.clipboard.writeText(url);
+
+            return true;
+
+        } catch (error) {
+
+            return false;
+        }
+    }
+
+    // SAO CHEP LIEN KET
+
+    document.querySelectorAll("[data-share-copy]")
+        .forEach(function (button) {
+
+            button.addEventListener("click", async function () {
+
+                const url = button.dataset.shareUrl;
+
+                const success = await copyShareUrl(url);
+
+                if (success) {
+
+                    showShareMessage(
+                        "Đã sao chép liên kết sản phẩm!"
+                    );
+
+                } else {
+
+                    window.prompt(
+                        "Sao chép liên kết sản phẩm:",
+                        url
+                    );
+                }
+            });
+        });
+
+    // CHIA SE QUA ZALO
+
+    document.querySelectorAll("[data-share-zalo]")
+        .forEach(function (button) {
+
+            button.addEventListener("click", async function () {
+
+                const url = button.dataset.shareUrl;
+
+                if (!url) return;
+
+                const success = await copyShareUrl(url);
+
+                if (success) {
+
+                    showShareMessage(
+                        "Đã sao chép liên kết. " +
+                        "Bạn hãy dán vào cuộc trò chuyện Zalo."
+                    );
+
+                } else {
+
+                    window.prompt(
+                        "Sao chép liên kết để gửi qua Zalo:",
+                        url
+                    );
+                }
+
+                window.location.href =
+                    "https://chat.zalo.me/";
+            });
+        });
+
+});

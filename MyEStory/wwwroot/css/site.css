@@ -14290,3 +14290,135 @@ a.wishlist-product-name:hover {
     .checkout-vnpay-logo span:last-child {
         color: #005baa;
     }
+/* ==================================================
+   MYESTORE - PRODUCT SEO
+================================================== */
+
+.product-seo-panel {
+    margin-top: 24px;
+    margin-bottom: 24px;
+    padding: 24px;
+    background: #ffffff;
+    border: 1px solid #dce5df;
+    border-radius: 12px;
+}
+
+.product-seo-heading {
+    color: #15803d;
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 12px;
+}
+
+    .product-seo-heading i {
+        margin-right: 8px;
+    }
+
+.product-seo-panel .form-label {
+    color: #1f2937;
+    font-weight: 600;
+}
+
+.product-seo-panel .form-control {
+    border-radius: 8px;
+    padding: 10px 12px;
+}
+
+    .product-seo-panel .form-control:focus {
+        border-color: #15803d;
+        box-shadow: 0 0 0 3px rgba(21, 128, 61, 0.1);
+    }
+
+.product-seo-panel input[readonly] {
+    background: #f3f4f6;
+    color: #6b7280;
+}
+
+.product-seo-panel small {
+    display: block;
+    margin-top: 6px;
+    font-size: 12px;
+}
+/* =========================================
+   MYESTORE - SOCIAL SHARE ICONS
+========================================= */
+
+.product-social-share {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 16px 10px;
+    margin-top: 16px;
+    border-top: 1px solid #e5e7eb;
+}
+
+.product-share-label {
+    font-size: 14px;
+    font-weight: 600;
+    color: #374151;
+}
+
+/* NUT HINH TRON */
+
+.product-share-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    color: #ffffff;
+    font-size: 22px;
+    text-decoration: none;
+    cursor: pointer;
+    transition: all 0.25s ease;
+}
+
+/* FACEBOOK */
+
+.share-facebook {
+    background: #1877f2;
+    color: #ffffff;
+}
+
+/* ZALO */
+
+.share-zalo {
+    background: #0068ff;
+    color: #ffffff;
+}
+
+/* SAO CHEP */
+
+.share-copy {
+    background: #15803d;
+    color: #ffffff;
+}
+
+/* HIEU UNG HOVER */
+
+.product-share-btn:hover {
+    color: #ffffff;
+    transform: translateY(-3px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    filter: brightness(1.08);
+}
+
+.product-share-btn:active {
+    transform: scale(0.95);
+}
+
+.product-share-message {
+    margin-top: 8px;
+    font-size: 13px;
+    color: #15803d;
+    text-align: center;
+}
+
+    .product-share-message:empty {
+        display: none;
+    }

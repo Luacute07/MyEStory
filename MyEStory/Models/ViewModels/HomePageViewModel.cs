@@ -59,5 +59,6 @@ namespace MyEStory.Models.ViewModels
         public double DiemTrungBinh { get; set; }
 
         public int TongDanhGia { get; set; }
+        public string? Slug { get; set; }
     }
 }

@@ -1,0 +1,75 @@
+﻿@{
+    ViewData["Title"] = "Quản lý SEO";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<h1 class="admin-page-title">
+    Quản lý SEO
+</h1>
+
+<p class="admin-page-subtitle">
+    Tối ưu hóa công cụ tìm kiếm cho sản phẩm MYEStore.
+</p>
+
+@if (TempData["SeoSuccess"] != null)
+{
+    <div class="alert alert-success">
+        <i class="bi bi-check-circle-fill"></i>
+        @TempData["SeoSuccess"]
+    </div>
+}
+
+<div class="admin-panel">
+
+    <h4>
+        <i class="bi bi-search"></i>
+        Tự động tạo dữ liệu SEO
+    </h4>
+
+    <p class="text-muted mt-3">
+        Hệ thống sẽ tự động bổ sung Slug, SeoTitle
+        và SeoDescription còn thiếu cho toàn bộ sản phẩm.
+    </p>
+
+    <div class="alert alert-light border">
+
+        <p>
+            <i class="bi bi-check-circle text-success"></i>
+            Tạo URL thân thiện, không dấu.
+        </p>
+
+        <p>
+            <i class="bi bi-check-circle text-success"></i>
+            Tự động xử lý Slug trùng lặp.
+        </p>
+
+        <p>
+            <i class="bi bi-check-circle text-success"></i>
+            Tạo tiêu đề và mô tả SEO.
+        </p>
+
+        <p class="mb-0">
+            <i class="bi bi-check-circle text-success"></i>
+            Giữ nguyên dữ liệu SEO đã có.
+        </p>
+
+    </div>
+
+    <form asp-controller="Seo"
+          asp-action="Generate"
+          method="post">
+
+        @Html.AntiForgeryToken()
+
+        <button type="submit"
+                class="btn btn-success"
+                onclick="return confirm('Bạn có muốn cập nhật SEO cho toàn bộ sản phẩm không?');">
+
+            <i class="bi bi-arrow-repeat"></i>
+            Tự động cập nhật SEO
+
+        </button>
+
+    </form>
+
+</div>

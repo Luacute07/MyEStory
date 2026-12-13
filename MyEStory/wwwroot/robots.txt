@@ -1,0 +1,23 @@
+﻿User-agent: *
+Allow: /
+
+Disallow: /Admin/
+Disallow: /Account/
+Disallow: /Cart/
+Disallow: /Checkout/
+Disallow: /Payment/
+Disallow: /VnPay/
+Disallow: /DonHangCuaToi/
+Disallow: /YeuThich/
+Disallow: /SanPham/
+Disallow: /DanhMuc/
+Disallow: /NhaCungCap/
+Disallow: /TonKho/
+Disallow: /KhachHang/
+Disallow: /DonHang/
+Disallow: /MaGiamGia/
+Disallow: /Banner/
+Disallow: /ThongKe/
+Disallow: /Seo/
+
+Sitemap: https://myestory-production.up.railway.app/sitemap.xml

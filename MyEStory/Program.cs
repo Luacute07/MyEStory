@@ -9,6 +9,7 @@ using MyEStory.Services;
 using MyEStory.Models.Settings;
 var builder = WebApplication.CreateBuilder(args);
 
+
 // ==========================================
 // 1. ĐĂNG KÝ MVC
 // ==========================================
@@ -223,6 +224,8 @@ builder.Services.AddHttpContextAccessor();
 
 builder.Services.AddScoped<ICartService, CartService>();
 builder.Services.AddScoped<ICheckoutService, CheckoutService>();
+// SEO SERVICE
+builder.Services.AddScoped<SeoDataService>();
 // ==========================================
 // CAU HINH PAYPAL SANDBOX
 // ==========================================
@@ -263,6 +266,7 @@ builder.Services.AddScoped<
 >();
 builder.Services.AddScoped<IVnPayService, VnPayService>();
 
+
 var app = builder.Build();
 // ==========================================
 // 7. KIỂM TRA KẾT NỐI DATABASE
@@ -299,6 +303,9 @@ if (!app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 
 app.UseStaticFiles();
+app.MapControllerRoute(
+    name: "default",
+    pattern: "{controller=Home}/{action=Index}/{id?}");
 
 app.UseRouting();
 

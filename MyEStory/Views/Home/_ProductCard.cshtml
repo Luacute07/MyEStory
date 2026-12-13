@@ -7,23 +7,29 @@
     var daDangNhap =
         User.Identity?.IsAuthenticated == true;
 
-    var detailUrl = Url.Action(
-        "Details",
-        "CuaHang",
-        new { id = Model.MaSanPham }
-    );
+    // URL THAN THIEN CHO SEO
+    var detailUrl =
+        !string.IsNullOrWhiteSpace(Model.Slug)
 
+        ? Url.RouteUrl(
+            "ChiTietSanPhamSeo",
+            new { slug = Model.Slug })
+
+        : Url.Action(
+            "Details",
+            "CuaHang",
+            new { id = Model.MaSanPham });
+
+    // URL DANG NHAP KHI MUA HANG
     var loginUrl = Url.Action(
         "Login",
         "Account",
         new { returnUrl = detailUrl }
     );
 
-    var productUrl = daDangNhap
-        ? detailUrl
-        : loginUrl;
-}
-
+    // CHO PHEP XEM SAN PHAM KHONG CAN DANG NHAP
+    var productUrl = detailUrl;
+}   
 <article class="store-product-card store-wishlist-host">
 
     <!-- HINH ANH -->

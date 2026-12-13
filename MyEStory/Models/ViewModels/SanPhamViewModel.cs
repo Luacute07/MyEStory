@@ -107,5 +107,20 @@ namespace MyEStory.Models.ViewModels
                     new[] { nameof(GiaKhuyenMai) });
             }
         }
+        // ======================================
+        // THONG TIN SEO
+        // ======================================
+
+        [StringLength(255)]
+        [Display(Name = "Đường dẫn thân thiện")]
+        public string? Slug { get; set; }
+
+        [StringLength(255)]
+        [Display(Name = "Tiêu đề SEO")]
+        public string? SeoTitle { get; set; }
+
+        [StringLength(500)]
+        [Display(Name = "Mô tả SEO")]
+        public string? SeoDescription { get; set; }
     }
 }

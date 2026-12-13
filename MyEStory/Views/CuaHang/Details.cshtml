@@ -2,7 +2,44 @@
 @using System.Globalization
 
 @{
-    ViewData["Title"] = Model.TenSanPham;
+    // =====================================
+    // SEO TITLE
+    // =====================================
+
+    ViewData["Title"] =
+        string.IsNullOrWhiteSpace(Model.SeoTitle)
+        ? $"{Model.TenSanPham} | MYEStore"
+        : Model.SeoTitle;
+
+    // =====================================
+    // META DESCRIPTION
+    // =====================================
+
+    ViewData["MetaDescription"] =
+        string.IsNullOrWhiteSpace(Model.SeoDescription)
+        ? $"Khám phá {Model.TenSanPham} tại MYEStore."
+        : Model.SeoDescription;
+
+    // =====================================
+    // CANONICAL URL
+    // =====================================
+
+    var websiteUrl =
+        "https://myestory-production.up.railway.app";
+
+    var productPath =
+        !string.IsNullOrWhiteSpace(Model.Slug)
+        ? Url.RouteUrl(
+            "ChiTietSanPhamSeo",
+            new { slug = Model.Slug })
+        : Url.Action(
+            "Details",
+            "CuaHang",
+            new { id = Model.MaSanPham });
+
+    ViewData["CanonicalUrl"] =
+        websiteUrl + productPath;
+
     Layout = "~/Views/Shared/_StoreLayout.cshtml";
 
     var culture = CultureInfo.GetCultureInfo("vi-VN");
@@ -25,6 +62,50 @@
     }
 
     var anhHienThi = images.FirstOrDefault();
+    // =====================================
+    // OPEN GRAPH - FACEBOOK VA ZALO
+    // =====================================
+
+    var ogImageUrl = string.Empty;
+
+    if (!string.IsNullOrWhiteSpace(anhHienThi))
+    {
+        var publicBaseUri = new Uri(
+            websiteUrl.TrimEnd('/') + "/");
+
+        if (Uri.TryCreate(
+            publicBaseUri,
+            anhHienThi,
+            out var imageUri)
+            && (imageUri.Scheme == "https"
+                || imageUri.Scheme == "http"))
+        {
+            ogImageUrl = imageUri.AbsoluteUri;
+        }
+    }
+
+    ViewData["OgTitle"] = Model.TenSanPham;
+
+    ViewData["OgDescription"] =
+        ViewData["MetaDescription"];
+
+    ViewData["OgUrl"] =
+        ViewData["CanonicalUrl"];
+
+    ViewData["OgImage"] = ogImageUrl;
+
+    ViewData["OgType"] = "product";
+
+    // =====================================
+    // DUONG DAN CHIA SE
+    // =====================================
+
+    var shareUrl =
+        ViewData["CanonicalUrl"]?.ToString() ?? "";
+
+    var facebookShareUrl =
+        "https://www.facebook.com/sharer/sharer.php?u="
+        + Uri.EscapeDataString(shareUrl);
 
     var stockClass = !Model.ConHang
         ? "detail-out-stock"
@@ -147,7 +228,71 @@
                 <i class="bi bi-info-circle"></i>
                 Bấm vào ảnh nhỏ để xem ảnh sản phẩm.
             </div>
+            <!-- =====================================
+                     CHIA SE SAN PHAM
+            ====================================== -->
 
+            <div class="product-social-share">
+
+                <span class="product-share-label">
+                    Chia sẻ:
+                </span>
+
+                <!-- FACEBOOK -->
+                <a href="@facebookShareUrl"
+                   target="_blank"
+                   rel="noopener noreferrer"
+                   class="product-share-btn share-facebook"
+                   title="Chia sẻ Facebook"
+                   aria-label="Chia sẻ Facebook">
+
+                    <i class="bi bi-facebook"></i>
+
+                </a>
+
+                <!-- ZALO -->
+                <button type="button"
+                        class="product-share-btn share-zalo"
+                        data-share-zalo
+                        data-share-url="@shareUrl"
+                        title="Chia sẻ Zalo"
+                        aria-label="Chia sẻ Zalo">
+
+                    <svg viewBox="0 0 40 40"
+                         width="30"
+                         height="30"
+                         aria-hidden="true">
+
+                        <path d="M5 8 Q5 5 9 5 H31
+                        Q35 5 35 9 V28
+                        Q35 32 31 32 H14
+                        L7 36 L8 31
+                        Q5 30 5 26Z"
+                              fill="white" />
+
+                        <text x="20" y="22"
+                              font-size="10"
+                              font-weight="bold"
+                              text-anchor="middle"
+                              fill="#0068FF">Zalo</text>
+
+                    </svg>
+
+                </button>
+
+                <!-- SAO CHEP LIEN KET -->
+                <button type="button"
+                        class="product-share-btn share-copy"
+                        data-share-copy
+                        data-share-url="@shareUrl"
+                        title="Sao chép liên kết"
+                        aria-label="Sao chép liên kết">
+
+                    <i class="bi bi-link-45deg"></i>
+
+                </button>
+
+            </div>
         </div>
 
 

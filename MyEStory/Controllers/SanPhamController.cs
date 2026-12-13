@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore;
 using MyEStory.Data;
 using MyEStory.Models.Entities;
 using MyEStory.Models.ViewModels;
+using MyEStory.Services;
 
 namespace MyEStory.Controllers
 {
@@ -12,14 +13,18 @@ namespace MyEStory.Controllers
     public class SanPhamController : Controller
     {
         private readonly ApplicationDbContext _context;
+        private readonly SeoDataService _seoDataService;
+
         private readonly IWebHostEnvironment _environment;
 
         public SanPhamController(
             ApplicationDbContext context,
-            IWebHostEnvironment environment)
+            IWebHostEnvironment environment,
+            SeoDataService seoDataService)
         {
             _context = context;
             _environment = environment;
+            _seoDataService = seoDataService;
         }
 
         // ==========================================
@@ -161,6 +166,11 @@ namespace MyEStory.Controllers
                     TrangThai = model.TrangThai,
                     NgayTao = DateTime.Now
                 };
+                // Tự động tạo SEO cho sản phẩm mới
+                await _seoDataService.ApplySeoAsync(
+                    sanPham,
+                    model.SeoTitle,
+                    model.SeoDescription);
 
                 // Tạo tồn kho
                 sanPham.TonKho = new TonKho
@@ -243,7 +253,11 @@ namespace MyEStory.Controllers
                     sanPham.TonKho?.SoLuongTon ?? 0,
                 TrangThai = sanPham.TrangThai,
                 SoLuotXem = sanPham.SoLuotXem,
-                NgayTao = sanPham.NgayTao
+                NgayTao = sanPham.NgayTao,
+                    // Thông tin SEO
+                Slug = sanPham.Slug,
+                SeoTitle = sanPham.SeoTitle,
+                SeoDescription = sanPham.SeoDescription
             };
 
             await LoadDropdown(model);
@@ -281,6 +295,9 @@ namespace MyEStory.Controllers
             model.HinhAnhHienTai = sanPham.HinhAnh;
             model.AnhPhuHienTai =
                 sanPham.HinhAnhSanPham?.DuongDan;
+            // Giữ Slug từ database
+            model.Slug = sanPham.Slug;
+            ModelState.Remove(nameof(model.Slug));
 
             await KiemTraDuLieu(model);
 
@@ -308,6 +325,11 @@ namespace MyEStory.Controllers
                 sanPham.DonGia = model.DonGia;
                 sanPham.GiaKhuyenMai = model.GiaKhuyenMai;
                 sanPham.TrangThai = model.TrangThai;
+                // Cập nhật SEO và giữ nguyên Slug cũ
+                await _seoDataService.ApplySeoAsync(
+                    sanPham,
+                    model.SeoTitle,
+                    model.SeoDescription);
 
                 // Cập nhật ảnh đại diện
                 if (model.FileAnh != null)

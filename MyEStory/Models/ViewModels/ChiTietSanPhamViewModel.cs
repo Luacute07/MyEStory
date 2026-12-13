@@ -105,5 +105,14 @@ namespace MyEStory.Models.ViewModels
         public List<HomeProductViewModel>
             SanPhamLienQuan
         { get; set; } = new();
+        // =====================================
+        // THONG TIN SEO
+        // =====================================
+
+        public string? Slug { get; set; }
+
+        public string? SeoTitle { get; set; }
+
+        public string? SeoDescription { get; set; }
     }
 }

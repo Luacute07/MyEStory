@@ -34,6 +34,7 @@ public partial class ApplicationDbContext : DbContext
 
     public virtual DbSet<SanPham> SanPhams { get; set; }
 
+
     public virtual DbSet<SanPhamYeuThich> SanPhamYeuThiches { get; set; }
 
     public virtual DbSet<SuDungMaGiamGium> SuDungMaGiamGia { get; set; }
@@ -154,6 +155,9 @@ public partial class ApplicationDbContext : DbContext
                 .HasConstraintName("FK_SanPham_DanhMuc");
 
             entity.HasOne(d => d.MaNhaCungCapNavigation).WithMany(p => p.SanPhams).HasConstraintName("FK_SanPham_NhaCungCap");
+            entity.HasIndex(e => e.Slug, "UX_SanPham_Slug")
+                .IsUnique()
+                .HasFilter("[Slug] IS NOT NULL");
         });
 
         modelBuilder.Entity<SanPhamYeuThich>(entity =>

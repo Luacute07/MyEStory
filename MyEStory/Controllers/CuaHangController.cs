@@ -24,7 +24,7 @@ namespace MyEStory.Controllers
         // =========================================
         // 1. DANH SACH SAN PHAM
         // =========================================
-
+        [AllowAnonymous]
         [HttpGet]
         public async Task<IActionResult> Index(
             string? keyword,
@@ -205,6 +205,7 @@ namespace MyEStory.Controllers
                 x.MaDanhMuc,
 
                 x.TenSanPham,
+                x.Slug,
 
                 TenDanhMuc =
                     x.MaDanhMucNavigation.TenDanhMuc,
@@ -362,6 +363,7 @@ namespace MyEStory.Controllers
 
                     TenSanPham = x.TenSanPham,
 
+                    Slug = x.Slug,
                     TenDanhMuc = x.TenDanhMuc,
 
                     HinhAnh = x.HinhAnh,
@@ -386,18 +388,105 @@ namespace MyEStory.Controllers
 
             return View(model);
         }
-            // =========================================
-            // PHAN 21 - CHI TIET SAN PHAM
-            // =========================================
-            
-            [HttpGet]
-            public async Task<IActionResult> Details(int id)
-            {
-                // =====================================
-                // 1. KIEM TRA MA SAN PHAM
-                // =====================================
+        // =========================================
+        // PHAN 21 - CHI TIET SAN PHAM
+        // =========================================
 
-                if (id <= 0)
+        // =========================================
+        // URL CU - CHUYEN HUONG 301
+        // =========================================
+
+        [AllowAnonymous]
+        [HttpGet]
+        public async Task<IActionResult> Details(int id)
+        {
+            var sanPham = await _context.Set<SanPham>()
+                .AsNoTracking()
+                .Where(x =>
+                    x.MaSanPham == id &&
+                    x.TrangThai &&
+                    x.MaDanhMucNavigation.TrangThai)
+                .Select(x => new
+                {
+                    x.MaSanPham,
+                    x.Slug
+                })
+                .FirstOrDefaultAsync();
+
+            if (sanPham == null)
+            {
+                return NotFound();
+            }
+
+            if (!string.IsNullOrWhiteSpace(sanPham.Slug))
+            {
+                return RedirectToRoutePermanent(
+                    "ChiTietSanPhamSeo",
+                    new { slug = sanPham.Slug });
+            }
+
+            // Neu chua co Slug, van xem duoc san pham
+            return await HienThiChiTiet(id);
+        }
+
+
+        // =========================================
+        // URL THAN THIEN - SEO
+        // =========================================
+
+        [AllowAnonymous]
+        [HttpGet("/san-pham/{slug}", Name = "ChiTietSanPhamSeo")]
+        public async Task<IActionResult> DetailsBySlug(string slug)
+        {
+            if (string.IsNullOrWhiteSpace(slug))
+            {
+                return NotFound();
+            }
+
+            var sanPham = await _context.Set<SanPham>()
+                .AsNoTracking()
+                .Where(x =>
+                    x.Slug == slug &&
+                    x.TrangThai &&
+                    x.MaDanhMucNavigation.TrangThai)
+                .Select(x => new
+                {
+                    x.MaSanPham,
+                    x.Slug
+                })
+                .FirstOrDefaultAsync();
+
+            if (sanPham == null)
+            {
+                return NotFound();
+            }
+
+            // Chuan hoa URL ve Slug goc
+            if (!string.Equals(
+                slug,
+                sanPham.Slug,
+                StringComparison.Ordinal))
+            {
+                return RedirectToRoutePermanent(
+                    "ChiTietSanPhamSeo",
+                    new { slug = sanPham.Slug });
+            }
+
+            return await HienThiChiTiet(sanPham.MaSanPham);
+        }
+
+
+        // =========================================
+        // HAM XU LY CHI TIET SAN PHAM DUNG CHUNG
+        // =========================================
+
+        private async Task<IActionResult> HienThiChiTiet(int id)
+        {
+            // =====================================
+            // 1. KIEM TRA MA SAN PHAM
+            // =====================================
+
+            if (id <= 0)
                 {
                     return NotFound();
                 }
@@ -421,7 +510,12 @@ namespace MyEStory.Controllers
                         MaSanPham = x.MaSanPham,
 
                         TenSanPham = x.TenSanPham,
+                        // THONG TIN SEO
+                        Slug = x.Slug,
 
+                        SeoTitle = x.SeoTitle,
+
+                        SeoDescription = x.SeoDescription,
                         MoTa = x.MoTa,
 
                         MaDanhMuc = x.MaDanhMuc,
@@ -528,6 +622,7 @@ namespace MyEStory.Controllers
                         MaDanhMuc = x.MaDanhMuc,
 
                         TenSanPham = x.TenSanPham,
+                        Slug = x.Slug,
 
                         TenDanhMuc =
                             x.MaDanhMucNavigation.TenDanhMuc,
@@ -562,7 +657,8 @@ namespace MyEStory.Controllers
             // 6. TRA VE GIAO DIEN
             // =====================================
 
-            return View(model);
-            }
+            return View("Details", model);
+        }
+            
         }
     }

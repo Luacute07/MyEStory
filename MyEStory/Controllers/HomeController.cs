@@ -98,9 +98,7 @@ namespace MyEStory.Controllers
             // 7. CHUYEN SANG VIEWMODEL
             // =====================================
 
-            // =====================================
-            // 7. CHUYEN SANG VIEWMODEL
-            // =====================================
+
 
             var products = query.Select(x =>
                 new HomeProductViewModel
@@ -110,6 +108,8 @@ namespace MyEStory.Controllers
                     MaDanhMuc = x.MaDanhMuc,
 
                     TenSanPham = x.TenSanPham,
+                    // URL THAN THIEN
+                    Slug = x.Slug,
 
                     TenDanhMuc =
                         x.MaDanhMucNavigation.TenDanhMuc,

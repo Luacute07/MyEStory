@@ -28,7 +28,61 @@
           content="width=device-width, initial-scale=1.0" />
 
     <title>@ViewData["Title"] - MYEStore</title>
+    <!-- SEO META DESCRIPTION -->
+@if (ViewData["MetaDescription"] is string description
+    && !string.IsNullOrWhiteSpace(description))
+{
+    <meta name="description"
+          content="@description" />
+}
+else
+{
+    <meta name="description"
+          content="MYEStore - Cửa hàng mua sắm trực tuyến với đa dạng sản phẩm và nhiều ưu đãi hấp dẫn." />
+}
 
+<!-- SEO CANONICAL URL -->
+@if (ViewData["CanonicalUrl"] is string canonical
+    && !string.IsNullOrWhiteSpace(canonical))
+{
+    <link rel="canonical"
+          href="@canonical" />
+}
+<!-- =====================================
+     OPEN GRAPH - SOCIAL MEDIA SEO
+====================================== -->
+
+@if (ViewData["OgUrl"] is string ogUrl
+    && !string.IsNullOrWhiteSpace(ogUrl))
+{
+    <meta property="og:title"
+          content="@ViewData["OgTitle"]" />
+
+    <meta property="og:description"
+          content="@ViewData["OgDescription"]" />
+
+    <meta property="og:url"
+          content="@ogUrl" />
+
+    <meta property="og:type"
+          content="@ViewData["OgType"]" />
+
+    <meta property="og:site_name"
+          content="MYEStore" />
+
+    <meta property="og:locale"
+          content="vi_VN" />
+
+    @if (ViewData["OgImage"] is string ogImage
+        && !string.IsNullOrWhiteSpace(ogImage))
+    {
+        <meta property="og:image"
+              content="@ogImage" />
+
+        <meta property="og:image:alt"
+              content="@ViewData["OgTitle"]" />
+    }
+}
     <meta name="description"
           content="MYEStore - Mua sắm trực tuyến, đa dạng sản phẩm và ưu đãi hấp dẫn." />
 

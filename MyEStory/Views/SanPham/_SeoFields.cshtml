@@ -1,0 +1,80 @@
+﻿@model MyEStory.Models.ViewModels.SanPhamViewModel
+
+<div class="product-seo-panel">
+
+    <h5 class="product-seo-heading">
+        <i class="bi bi-search"></i>
+        Tối ưu hóa công cụ tìm kiếm (SEO)
+    </h5>
+
+    <p class="text-muted">
+        Hệ thống sẽ tự động tạo dữ liệu SEO
+        nếu bạn để trống các trường bên dưới.
+    </p>
+
+    <!-- SLUG -->
+    <div class="mb-3">
+
+        <label asp-for="Slug"
+               class="form-label">
+        </label>
+
+        <input asp-for="Slug"
+               class="form-control"
+               placeholder="Tự động tạo khi lưu sản phẩm"
+               readonly />
+
+        <small class="text-muted">
+            Đường dẫn được tạo tự động và giữ nguyên
+            khi chỉnh sửa sản phẩm.
+        </small>
+
+    </div>
+
+    <!-- SEO TITLE -->
+    <div class="mb-3">
+
+        <label asp-for="SeoTitle"
+               class="form-label">
+        </label>
+
+        <input asp-for="SeoTitle"
+               class="form-control"
+               maxlength="255"
+               placeholder="Tự động tạo từ tên sản phẩm" />
+
+        <span asp-validation-for="SeoTitle"
+              class="text-danger">
+        </span>
+
+        <small class="text-muted">
+            Khuyến nghị khoảng 50 - 60 ký tự.
+        </small>
+
+    </div>
+
+    <!-- SEO DESCRIPTION -->
+    <div class="mb-3">
+
+        <label asp-for="SeoDescription"
+               class="form-label">
+        </label>
+
+        <textarea asp-for="SeoDescription"
+                  class="form-control"
+                  rows="4"
+                  maxlength="500"
+                  placeholder="Tự động tạo từ mô tả sản phẩm">
+        </textarea>
+
+        <span asp-validation-for="SeoDescription"
+              class="text-danger">
+        </span>
+
+        <small class="text-muted">
+            Khuyến nghị khoảng 150 - 160 ký tự.
+        </small>
+
+    </div>
+
+</div>

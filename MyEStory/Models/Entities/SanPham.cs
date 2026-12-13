@@ -18,6 +18,15 @@ public partial class SanPham
 
     [StringLength(255)]
     public string TenSanPham { get; set; } = null!;
+    [StringLength(255)]
+    [Unicode(false)]
+    public string? Slug { get; set; }
+
+    [StringLength(255)]
+    public string? SeoTitle { get; set; }
+
+    [StringLength(500)]
+    public string? SeoDescription { get; set; }
 
     public string? MoTa { get; set; }
 
