@@ -1,0 +1,120 @@
+﻿@using System.Globalization
+
+@{
+    ViewData["Title"] = "Kết quả thanh toán VNPay";
+    Layout = "~/Views/Shared/_StoreLayout.cshtml";
+
+    bool success = ViewBag.Success == true;
+    bool pending = ViewBag.Pending == true;
+
+    var culture = new CultureInfo("vi-VN");
+}
+
+<div class="vnpay-result-wrapper">
+
+    <div class="vnpay-result-card">
+
+        @if (success)
+        {
+            <div class="vnpay-result-icon vnpay-success">
+                <i class="bi bi-check-circle-fill"></i>
+            </div>
+
+            <h2>Thanh toán thành công!</h2>
+        }
+        else if (pending)
+        {
+            <div class="vnpay-result-icon vnpay-pending">
+                <i class="bi bi-hourglass-split"></i>
+            </div>
+
+            <h2>Đang xác nhận thanh toán</h2>
+        }
+        else
+        {
+            <div class="vnpay-result-icon vnpay-failed">
+                <i class="bi bi-x-circle-fill"></i>
+            </div>
+
+            <h2>Kết quả thanh toán</h2>
+        }
+
+        <p class="vnpay-result-message">
+            @ViewBag.Message
+        </p>
+
+        @if (ViewBag.MaDonHang != null)
+        {
+            <div class="vnpay-result-info">
+
+                <div class="vnpay-info-row">
+                    <span>Mã đơn hàng</span>
+                    <strong>#@ViewBag.MaDonHang</strong>
+                </div>
+
+                <div class="vnpay-info-row">
+                    <span>Phương thức</span>
+                    <strong>VNPay</strong>
+                </div>
+
+                <div class="vnpay-info-row">
+                    <span>Số tiền</span>
+
+                    <strong class="vnpay-amount">
+                        @(((decimal)ViewBag.SoTien)
+                            .ToString("N0", culture)) đ
+                    </strong>
+                </div>
+
+                @if (ViewBag.MaGiaoDich != null)
+                {
+                    <div class="vnpay-info-row">
+                        <span>Mã giao dịch</span>
+                        <strong>@ViewBag.MaGiaoDich</strong>
+                    </div>
+                }
+
+            </div>
+        }
+
+        <div class="vnpay-result-actions">
+
+            @if (ViewBag.MaDonHang != null)
+            {
+                <a asp-controller="DonHangCuaToi"
+                   asp-action="Details"
+                   asp-route-id="@ViewBag.MaDonHang"
+                   class="vnpay-btn vnpay-btn-primary">
+
+                    <i class="bi bi-receipt"></i>
+                    Xem chi tiết đơn hàng
+
+                </a>
+            }
+
+            @if (pending)
+            {
+                <a href="@(Context.Request.Path.ToString()
+                    + Context.Request.QueryString.ToString())"
+                   class="vnpay-btn vnpay-btn-outline">
+
+                    <i class="bi bi-arrow-clockwise"></i>
+                    Kiểm tra lại
+
+                </a>
+            }
+
+            <a asp-controller="Home"
+               asp-action="Index"
+               class="vnpay-btn vnpay-btn-outline">
+
+                <i class="bi bi-house"></i>
+                Về trang chủ
+
+            </a>
+
+        </div>
+
+    </div>
+
+</div>

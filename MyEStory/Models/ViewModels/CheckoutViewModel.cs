@@ -34,7 +34,7 @@ public class CheckoutViewModel
     public string? MaGiamGia { get; set; }
 
     [Required]
-    [RegularExpression("^(COD|PayPal)$",
+    [RegularExpression("^(COD|PayPal|VNPay)$",
         ErrorMessage = "Phương thức thanh toán không hợp lệ.")]
     public string PhuongThucThanhToan { get; set; } = "COD";
 

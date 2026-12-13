@@ -247,7 +247,8 @@ public class CheckoutService : ICheckoutService
         CheckoutViewModel model)
     {
         if (model.PhuongThucThanhToan != "COD" &&
-            model.PhuongThucThanhToan != "PayPal")
+            model.PhuongThucThanhToan != "PayPal" &&
+            model.PhuongThucThanhToan != "VNPay")
         {
             return OrderError(
                 "Phương thức thanh toán không hợp lệ.");
@@ -556,9 +557,7 @@ public class CheckoutService : ICheckoutService
                 MaDonHang = donHang.MaDonHang,
 
                 PhuongThuc = model.PhuongThucThanhToan,
-
                 SoTien = tongThanhToan,
-
                 TrangThai = "Chờ thanh toán",
 
                 MaGiaoDich = null,

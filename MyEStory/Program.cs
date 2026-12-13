@@ -261,6 +261,7 @@ builder.Services.AddScoped<
     IAdminDanhGiaService,
     AdminDanhGiaService
 >();
+builder.Services.AddScoped<IVnPayService, VnPayService>();
 
 var app = builder.Build();
 // ==========================================

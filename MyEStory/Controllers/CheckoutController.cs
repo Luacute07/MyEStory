@@ -176,7 +176,12 @@ public class CheckoutController : Controller
             return RedirectToAction("Index", "Payment",
                 new { id = result.MaDonHang.Value });
         }
-
+        // THANH TOAN VNPAY
+        if (result.PhuongThucThanhToan == "VNPay")
+        {
+            return RedirectToAction("Index", "VnPay",
+                new { id = result.MaDonHang.Value });
+        }
         // THANH TOAN COD
         return RedirectToAction(nameof(Success),
             new { id = result.MaDonHang.Value });

@@ -312,6 +312,34 @@
                         </div>
 
                     </label>
+                    <!-- VNPAY -->
+                    <label class="checkout-payment" for="paymentVNPay">
+
+                        <input type="radio"
+                               asp-for="PhuongThucThanhToan"
+                               value="VNPay"
+                               id="paymentVNPay" />
+
+                        <div class="checkout-payment-icon checkout-vnpay">
+                            <span class="checkout-vnpay-logo">
+                                <span>VN</span><span>PAY</span>
+                            </span>
+                        </div>
+
+                        <div class="checkout-payment-info">
+
+                            <strong>
+                                Thanh toán trực tuyến VNPay
+                            </strong>
+
+                            <small>
+                                Thanh toán qua VNPAY-QR,
+                                thẻ ATM và ứng dụng ngân hàng.
+                            </small>
+
+                        </div>
+
+                    </label>
                     <span asp-validation-for="PhuongThucThanhToan"
                           class="checkout-error">
                     </span>

@@ -4597,28 +4597,49 @@ document.addEventListener("DOMContentLoaded", function () {
         'input[name="PhuongThucThanhToan"]'
     );
 
-    paymentInputs.forEach(function (input) {
+    function updatePaymentText() {
 
-        if (!(input instanceof HTMLInputElement)) {
+        const selectedPayment = form.querySelector(
+            'input[name="PhuongThucThanhToan"]:checked'
+        );
+
+        if (!submitText) {
             return;
         }
 
-        input.addEventListener("change", function () {
+        if (!(selectedPayment instanceof HTMLInputElement)) {
+            submitText.textContent = "ĐẶT HÀNG";
+            return;
+        }
 
-            if (!input.checked || !submitText) {
-                return;
-            }
+        switch (selectedPayment.value) {
 
-            submitText.textContent =
-                input.value === "PayPal"
+            case "PayPal":
+                submitText.textContent =
+                    "TIẾP TỤC THANH TOÁN PAYPAL";
+                break;
 
-                    ? "TIẾP TỤC THANH TOÁN PAYPAL"
+            case "VNPay":
+                submitText.textContent =
+                    "TIẾP TỤC THANH TOÁN VNPAY";
+                break;
 
-                    : "ĐẶT HÀNG";
+            default:
+                submitText.textContent = "ĐẶT HÀNG";
+                break;
+        }
+    }
 
-        });
+    paymentInputs.forEach(function (input) {
+
+        input.addEventListener(
+            "change",
+            updatePaymentText
+        );
 
     });
+
+    updatePaymentText();
 
 
     // ==========================================
@@ -4654,21 +4675,23 @@ document.addEventListener("DOMContentLoaded", function () {
 
         }
 
-
         // KIEM TRA PHUONG THUC THANH TOAN
 
         const selectedPayment = form.querySelector(
             'input[name="PhuongThucThanhToan"]:checked'
         );
 
-        if (!payment || !["COD", "PayPal"].includes(payment.value)) {
+        if (
+            !(selectedPayment instanceof HTMLInputElement) ||
+            !["COD", "PayPal", "VNPay"].includes(selectedPayment.value)
+        ) {
+
             event.preventDefault();
 
             alert("Vui lòng chọn phương thức thanh toán hợp lệ.");
 
             return;
         }
-
 
         // XAC NHAN DAT HANG
 
@@ -4736,12 +4759,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
         voucherInput.readOnly = false;
 
-        if (submitText) {
-
-            submitText.textContent = "ĐẶT HÀNG";
-
-        }
-
+        updatePaymentText();
         const icon = submitButton.querySelector("i");
 
         if (icon) {
