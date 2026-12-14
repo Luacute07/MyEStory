@@ -7890,3 +7890,139 @@ document.addEventListener("DOMContentLoaded", function () {
         });
 
 });
+// ==========================================
+// MAILCHIMP NEWSLETTER - AJAX JSONP
+// ==========================================
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    const form = document.getElementById(
+        "mc-embedded-subscribe-form"
+    );
+
+    const message = document.getElementById(
+        "newsletter-message"
+    );
+
+    if (!form || !message) return;
+
+    const button = form.querySelector(
+        'button[type="submit"]'
+    );
+
+    if (!button) return;
+
+    form.addEventListener("submit", function (e) {
+
+        e.preventDefault();
+
+        if (button.disabled) return;
+
+        if (!form.reportValidity()) return;
+
+        button.disabled = true;
+        button.textContent = "Đang đăng ký...";
+
+        message.className = "newsletter-message";
+        message.textContent = "";
+
+        const url = new URL(form.action);
+
+        url.pathname = url.pathname.replace(
+            /\/post$/,
+            "/post-json"
+        );
+
+        const formData = new FormData(form);
+
+        formData.forEach(function (value, key) {
+            url.searchParams.set(key, String(value));
+        });
+
+        const callbackName =
+            "mailchimpCallback_" + Date.now();
+
+        url.searchParams.set("c", callbackName);
+
+        const script = document.createElement("script");
+
+        let timeout;
+
+        function cleanup() {
+
+            clearTimeout(timeout);
+
+            script.remove();
+
+            delete window[callbackName];
+
+            button.disabled = false;
+            button.textContent = "Đăng ký ngay";
+        }
+
+        window[callbackName] = function (response) {
+
+            if (response.result === "success") {
+
+                message.className =
+                    "newsletter-message success";
+
+                message.textContent =
+                    "Đăng ký nhận ưu đãi thành công! " +
+                    "Cảm ơn bạn đã đăng ký MYEStore.";
+
+                form.reset();
+
+            } else {
+
+                message.className =
+                    "newsletter-message error";
+
+                const detail = String(
+                    response.msg || ""
+                ).toLowerCase();
+
+                if (detail.includes("already subscribed")) {
+
+                    message.textContent =
+                        "Email này đã đăng ký nhận ưu đãi!";
+
+                } else {
+
+                    message.textContent =
+                        "Không thể đăng ký. " +
+                        "Vui lòng kiểm tra email và thử lại.";
+                }
+            }
+
+            cleanup();
+        };
+
+        script.onerror = function () {
+
+            message.className =
+                "newsletter-message error";
+
+            message.textContent =
+                "Không thể kết nối Mailchimp. Vui lòng thử lại.";
+
+            cleanup();
+        };
+
+        timeout = setTimeout(function () {
+
+            message.className =
+                "newsletter-message error";
+
+            message.textContent =
+                "Phản hồi quá lâu. Vui lòng kiểm tra lại.";
+
+            cleanup();
+
+        }, 15000);
+
+        script.src = url.toString();
+
+        document.body.appendChild(script);
+    });
+});
