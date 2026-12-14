@@ -68,17 +68,16 @@
 
     var ogImageUrl = string.Empty;
 
+    var ogImageUrl = string.Empty;
+
     if (!string.IsNullOrWhiteSpace(anhHienThi))
     {
-        var publicBaseUri = new Uri(
-            websiteUrl.TrimEnd('/') + "/");
+        var imagePath = Url.Content(anhHienThi);
 
         if (Uri.TryCreate(
-            publicBaseUri,
-            anhHienThi,
-            out var imageUri)
-            && (imageUri.Scheme == "https"
-                || imageUri.Scheme == "http"))
+            new Uri(websiteUrl.TrimEnd('/') + "/"),
+            imagePath,
+            out var imageUri))
         {
             ogImageUrl = imageUri.AbsoluteUri;
         }
